@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.env.*
+scripts/.cache
+public/data/earth-clouds-live.*
+public/data/sun-live.*

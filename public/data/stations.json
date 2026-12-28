@@ -1,0 +1,44 @@
+{
+ "fetchedUtc": "2026-12-28T13:15:20.878Z",
+ "stations": [
+  {
+   "name": "International Space Station",
+   "elements": {
+    "epochUtcMs": 1798384617428,
+    "revPerDay": 15.50019224,
+    "eccentricity": 0.00065181,
+    "inclinationDeg": 51.6323,
+    "nodeDeg": 62.597,
+    "argPerigeeDeg": 173.8499,
+    "meanAnomalyDeg": 186.2571,
+    "bstar": 0.000099677441
+   }
+  },
+  {
+   "name": "Hubble Space Telescope",
+   "elements": {
+    "epochUtcMs": 1798408209801,
+    "revPerDay": 15.32702628,
+    "eccentricity": 0.00023055,
+    "inclinationDeg": 28.4712,
+    "nodeDeg": 194.5596,
+    "argPerigeeDeg": 131.9974,
+    "meanAnomalyDeg": 228.0819,
+    "bstar": 0.00008802766
+   }
+  },
+  {
+   "name": "Tiangong space station",
+   "elements": {
+    "epochUtcMs": 1798396955070,
+    "revPerDay": 15.59486901,
+    "eccentricity": 0.00059856,
+    "inclinationDeg": 41.4677,
+    "nodeDeg": 225.5069,
+    "argPerigeeDeg": 152.8079,
+    "meanAnomalyDeg": 207.3073,
+    "bstar": 0.00010975382
+   }
+  }
+ ]
+}

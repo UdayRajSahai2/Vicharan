@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Vicharan: roam the solar system as it is right now</title>
+    <meta name="description" content="Fly through the real solar system in your browser. Every planet is where it is at this moment, at its true size, with real light, shadows and eclipses." />
+    <meta name="theme-color" content="#000000" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta property="og:title" content="Vicharan: roam the solar system as it is right now" />
+    <meta property="og:description" content="Every planet where it is at this moment, at its true size, with real light, shadows and eclipses." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://vicharan.udaybuilds.com/" />
+    <meta property="og:image" content="https://vicharan.udaybuilds.com/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <main id="explorer"></main>
+    <noscript><p class="no-script">Vicharan works out where the planets are inside your browser, so it needs JavaScript turned on.</p></noscript>
+
+    <header id="top">
+      <h1>
+        <a id="home" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#e9edf2" d="M5.78 9.15L9.66 17.67L13.04 24.92L16 31.07L18.6 36.26L20.89 40.61L22.92 44.22L24.73 47.16L26.36 49.49L27.81 51.26L29.09 52.5L30.17 53.23L30.97 53.49L31.5 53.45L31.94 53.23L32.53 52.77L33.34 51.92L34.35 50.59L35.55 48.75L36.94 46.36L38.55 43.37L40.39 39.72L42.53 35.33L44.99 30.11L47.85 23.94L51.17 16.68L55.03 8.16A3.25 3.25 0 0 1 60.96 10.84L57.07 19.37L53.67 26.65L50.7 32.84L48.08 38.08L45.75 42.5L43.67 46.2L41.78 49.28L40.03 51.8L38.39 53.83L36.78 55.43L35.13 56.62L33.36 57.37L31.5 57.55L29.73 57.11L28.18 56.17L26.79 54.85L25.45 53.16L24.06 51.06L22.55 48.48L20.87 45.35L18.97 41.61L16.8 37.15L14.31 31.88L11.43 25.67L8.1 18.38L4.23 9.85A0.85 0.85 0 0 1 5.78 9.15Z"/><circle cx="31.5" cy="41.5" r="5" fill="#f5c877"/></svg>
+        Vicharan <span lang="hi">विचरण</span></a>
+      </h1>
+      <button type="button" id="menu" aria-expanded="false" aria-controls="tools">Menu</button>
+      <nav id="tools" aria-label="Tools">
+        <button type="button" id="start-journey">Journey</button>
+        <details id="missions" name="tool">
+          <summary>Missions</summary>
+          <div class="panel">
+            <h2>Where we have been, and where we are going</h2>
+            <p data-missions="intro"></p>
+            <div class="mission-filters" data-missions="controls" hidden>
+              <label class="field">Where <select data-missions="place"></select></label>
+              <fieldset data-missions="status"><legend class="visually-hidden">Which missions</legend></fieldset>
+              <p data-missions="count" role="status"></p>
+            </div>
+            <div data-missions="list"></div>
+          </div>
+        </details>
+        <details id="moments" name="tool">
+          <summary>Moments</summary>
+          <div class="panel">
+            <h2>What happens next</h2>
+            <p>Real events, worked out from where everything is going. Watching one moves the clock to it.</p>
+            <ul id="moment-list"></ul>
+          </div>
+        </details>
+        <details id="distances" name="tool">
+          <summary>Distances</summary>
+          <div class="panel">
+            <table>
+              <caption></caption>
+              <thead>
+                <tr><th scope="col">World or spacecraft</th><th scope="col">From where you are</th><th scope="col">From the Sun</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+        <details id="sky" name="tool">
+          <summary>Stars</summary>
+          <div class="panel">
+            <h2>Stars</h2>
+            <label class="field">Look at <select id="star-jump" disabled><option value="">a named star…</option></select></label>
+            <label class="check"><input type="checkbox" id="show-constellations" disabled /> Draw the constellations</label>
+            <label class="check"><input type="checkbox" id="show-guides" checked /> Show names and orbits</label>
+            <h3>What the colours mean</h3>
+            <p>Astronomers sort stars into seven classes, from the hottest, O, to the coolest, M. Each star here has the colour of its class. The colours are real, but deepened so you can tell them apart.</p>
+            <ul id="star-legend"></ul>
+          </div>
+        </details>
+        <button type="button" id="sound" aria-pressed="false">Sound</button>
+        <details id="about" name="tool">
+          <summary>Help</summary>
+          <div class="panel">
+            <h2>Getting around</h2>
+            <ul class="keys">
+              <li>Drag, or <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, to circle the world you are at</li>
+              <li>Scroll, pinch, or <kbd>+</kbd> <kbd>−</kbd>, to move closer or farther</li>
+              <li>Click a world, spacecraft or bright star to open it</li>
+              <li>At Jupiter, Saturn, Uranus and Neptune, “Show all its moons” draws the small ones</li>
+              <li><kbd>W</kbd> <kbd>S</kbd> to fly freely, <kbd>A</kbd> <kbd>D</kbd> to turn, <kbd>Q</kbd> <kbd>E</kbd> to roll, <kbd>B</kbd> to brake</li>
+              <li><kbd>Esc</kbd> closes whatever is open</li>
+            </ul>
+            <h2>What is real here</h2>
+            <p>Positions, sizes, tilts, spins, day and night, shadows and eclipses are computed for the time shown. Checked against NASA/JPL Horizons, no planet is more than 16 arcseconds from its true place seen from the Sun: a hundredth of the Moon’s width in our sky. The space stations and Hubble are placed from their latest measured orbits, good to about 15 km for a few days.</p>
+            <p>Some things are not real. Flight ignores physics, sunlight is equally bright at every distance so you can see, clouds and storms are fixed pictures, and space has no sound.</p>
+            <h2>The sound</h2>
+            <p>Each world hums its own orbit: one trip around, raised by whole octaves until you can hear it. The Sun hums its real five-minute pulse.</p>
+            <h2>Credits</h2>
+            <ul class="credits">
+              <li>Positions: Astronomy Engine. Sizes and figures: NASA fact sheets</li>
+              <li>Spacecraft: <a href="https://ssd.jpl.nasa.gov/horizons/" rel="noopener">NASA/JPL Horizons</a> (Giorgini and JPL Solar System Dynamics)</li>
+              <li>Stars: <a href="https://github.com/astronexus/HYG-Database" rel="noopener">HYG Database v4.1</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>)</li>
+              <li>Milky Way: <a href="https://svs.gsfc.nasa.gov/4851" rel="noopener">NASA/Goddard Space Flight Center Scientific Visualization Studio</a>. Gaia DR2: ESA/Gaia/DPAC</li>
+              <li>Constellations: <a href="https://github.com/Stellarium/stellarium/tree/master/skycultures/modern" rel="noopener">Stellarium</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>)</li>
+              <li>Maps of the Sun, planets and Moon: <a href="https://www.solarsystemscope.com/textures/" rel="noopener">Solar System Scope</a>, from NASA data (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>)</li>
+              <li>Moons: orbits fitted to <a href="https://ssd.jpl.nasa.gov/horizons/" rel="noopener">NASA/JPL Horizons</a>, 2000 to 2050</li>
+              <li>Space stations and Hubble: orbits from <a href="https://celestrak.org/" rel="noopener">CelesTrak</a></li>
+              <li>Missions: NASA Space Science Data Coordinated Archive and Wikipedia’s lists of <a href="https://en.wikipedia.org/wiki/List_of_human_spaceflights" rel="noopener">human spaceflights</a>, <a href="https://en.wikipedia.org/wiki/List_of_missions_to_the_Moon" rel="noopener">missions to the Moon</a> and <a href="https://en.wikipedia.org/wiki/List_of_space_telescopes" rel="noopener">space telescopes</a>, changed and shortened (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>)</li>
+              <li>Maps of the other moons and Pluto: <a href="https://astrogeology.usgs.gov/" rel="noopener">USGS Astrogeology Science Center</a> and NASA/JPL-Caltech, from Viking, Voyager, Galileo, Cassini and New Horizons images</li>
+              <li>Moon relief: <a href="https://svs.gsfc.nasa.gov/4720" rel="noopener">NASA’s Scientific Visualization Studio, CGI Moon Kit</a> (LRO/LOLA)</li>
+              <li>Typeface: <a href="https://github.com/EkType/Anek" rel="noopener">Anek</a> by Ek Type (SIL Open Font License)</li>
+            </ul>
+          </div>
+        </details>
+      </nav>
+    </header>
+
+    <section id="intro" aria-labelledby="intro-title" hidden>
+      <h2 id="intro-title">You are here</h2>
+      <p>This is Earth <span id="intro-time"></span>. Every world beyond it is where it really is at this moment, at its true size and distance.</p>
+      <div class="actions">
+        <button type="button" class="primary" id="intro-journey">Take the journey</button>
+        <button type="button" id="intro-free">Explore on my own</button>
+      </div>
+    </section>
+
+    <section id="journey" aria-labelledby="journey-title" hidden>
+      <h2 id="journey-title" tabindex="-1"></h2>
+      <p data-journey="text"></p>
+      <p class="live" data-journey="live"></p>
+      <div class="actions">
+        <button type="button" class="primary" data-journey="next">Next</button>
+        <button type="button" data-journey="back">Back</button>
+        <button type="button" data-journey="leave">Leave the journey</button>
+        <span class="step" data-journey="step"></span>
+      </div>
+    </section>
+
+    <section id="body-card" aria-labelledby="body-card-title" hidden>
+      <div class="card-head">
+        <h2 id="body-card-title" data-card="title"></h2>
+        <button type="button" data-card="close" aria-label="Close details">×</button>
+      </div>
+      <p class="card-kind" data-card="kind"></p>
+      <p class="card-story" data-card="story"></p>
+      <dl data-card="live"></dl>
+      <div class="actions" data-card="actions"></div>
+      <p class="card-aside" data-card="aside"></p>
+      <details class="card-more">
+        <summary>Figures and what is real</summary>
+        <dl data-card="facts"></dl>
+        <p class="card-note" data-card="note"></p>
+        <p class="card-source" data-card="source"></p>
+      </details>
+    </section>
+
+    <p id="hud" aria-live="off"></p>
+    <div id="announce" class="visually-hidden" role="status" aria-live="polite"></div>
+
+    <div id="zoom" role="group" aria-label="Distance">
+      <button type="button" data-zoom="in" aria-label="Closer">+</button>
+      <button type="button" data-zoom="out" aria-label="Farther">−</button>
+    </div>
+
+    <div id="deck">
+      <div id="time-controls" role="group" aria-label="Time">
+        <span data-time="state" class="time-state"></span>
+        <input type="datetime-local" data-time="at" step="1" aria-label="Time shown, UTC" />
+        <span class="unit" aria-hidden="true">UTC</span>
+        <button type="button" data-time="play">Pause</button>
+        <select data-time="rate" aria-label="Speed of time"></select>
+        <button type="button" data-time="now">Back to now</button>
+      </div>
+      <nav id="rail" aria-label="Worlds">
+        <ul id="rail-moons"></ul>
+        <div class="rail-scroll">
+          <ol id="rail-worlds"></ol>
+          <span id="rail-ship" aria-hidden="true"></span>
+        </div>
+      </nav>
+    </div>
+
+    <footer id="credit">Made with love by Uday Raj Sahai</footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

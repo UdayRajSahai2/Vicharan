@@ -1,0 +1,548 @@
+{
+  "source": "NASA/JPL Horizons API (DE441), geometric, no aberration or light-time",
+  "frame": "Ecliptic of J2000.0 (REF_PLANE=ECLIPTIC, REF_SYSTEM=ICRF), km",
+  "timeScale": "UT (UTC after 1972)",
+  "fetched": "2026-12-28T12:14:19.012Z",
+  "bodies": {
+    "Mercury": {
+      "center": "500@10",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": -32191353.11208331,
+          "yKm": -61217993.96248826,
+          "zKm": -2050306.154663865
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": -38921883.62056656,
+          "yKm": 31958057.87842733,
+          "zKm": 6181514.138402833
+        }
+      ]
+    },
+    "Venus": {
+      "center": "500@10",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": 13298235.7126326,
+          "yKm": -107973827.9820139,
+          "zKm": -2250692.690562688
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": 27792154.93045998,
+          "yKm": 104159680.9218655,
+          "zKm": -172157.880771853
+        }
+      ]
+    },
+    "Earth": {
+      "center": "500@10",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": -26074199.36057027,
+          "yKm": 144774300.4715054,
+          "zKm": -8892.833485603333
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": 77649568.33389115,
+          "yKm": 125762703.1326875,
+          "zKm": -8555.777949266136
+        }
+      ]
+    },
+    "Mars": {
+      "center": "500@10",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": 50951685.81046936,
+          "yKm": -207492004.3689934,
+          "zKm": -5597567.532014057
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": -81913111.41962108,
+          "yKm": 227130815.4944077,
+          "zKm": 6768322.528305337
+        }
+      ]
+    },
+    "Jupiter": {
+      "center": "500@10",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": -253420211.5541985,
+          "yKm": 737350053.9443026,
+          "zKm": 2606945.919411898
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": -564857608.3102245,
+          "yKm": 561236708.5876989,
+          "zKm": 10306572.0415206
+        }
+      ]
+    },
+    "Saturn": {
+      "center": "500@10",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": 1422278011.694111,
+          "yKm": 38557878.09347793,
+          "zKm": -57286371.97805391
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": 1374177717.286829,
+          "yKm": 305867960.6324482,
+          "zKm": -60027490.79168008
+        }
+      ]
+    },
+    "Uranus": {
+      "center": "500@10",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": 1478073066.594377,
+          "yKm": 2513246258.297269,
+          "zKm": -9831512.031961799
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": 1309028647.410506,
+          "yKm": 2595567794.170746,
+          "zKm": -7333209.875957727
+        }
+      ]
+    },
+    "Neptune": {
+      "center": "500@10",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": 4468805888.374437,
+          "yKm": 77632449.39858925,
+          "zKm": -104579015.1751738
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": 4462266865.931029,
+          "yKm": 230511021.993663,
+          "zKm": -107579059.7536843
+        }
+      ]
+    },
+    "Pluto": {
+      "center": "500@10",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": 2876454937.943027,
+          "yKm": -4435932858.234715,
+          "zKm": -357166998.066602
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": 3007027069.915202,
+          "yKm": -4385566947.702969,
+          "zKm": -400422496.6323347
+        }
+      ]
+    },
+    "Moon": {
+      "center": "500@399",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": 144256.2421110369,
+          "yKm": 329424.9412957883,
+          "zKm": 31753.36209523128
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": 371549.7171803027,
+          "yKm": 63905.82816526931,
+          "zKm": 23473.71367304056
+        }
+      ]
+    },
+    "Io": {
+      "center": "500@599",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": 371756.5253668563,
+          "yKm": -200242.7345842665,
+          "zKm": -1923.384067481762
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": 389823.2984497779,
+          "yKm": 156890.808835824,
+          "zKm": 11277.97115421302
+        }
+      ]
+    },
+    "Europa": {
+      "center": "500@599",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": 83487.23858111018,
+          "yKm": -669404.4393075901,
+          "zKm": -19066.78995605299
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": 675918.4915797057,
+          "yKm": 34774.88753469504,
+          "zKm": 14595.80623168287
+        }
+      ]
+    },
+    "Ganymede": {
+      "center": "500@599",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": 1012119.095324442,
+          "yKm": -343141.8097242931,
+          "zKm": 1554.764968810749
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": 103896.4609920842,
+          "yKm": 1065050.040910748,
+          "zKm": 42234.96877631638
+        }
+      ]
+    },
+    "Callisto": {
+      "center": "500@599",
+      "rows": [
+        {
+          "jdUt": 2461041.5,
+          "xKm": 9822.75883575411,
+          "yKm": 1879135.780483445,
+          "zKm": 58943.75838755223
+        },
+        {
+          "jdUt": 2461365.5,
+          "xKm": -1021485.51466564,
+          "yKm": -1591072.111607831,
+          "zKm": -63577.3312518372
+        }
+      ]
+    }
+  },
+  "earthSubSolar": {
+    "source": "NASA/JPL Horizons API (DE441), observer table quantity 15, target 399, center 500@301",
+    "frame": "ITRF93, east longitude and geodetic latitude, degrees",
+    "rows": [
+      {
+        "jdUt": 2461041.5,
+        "eastLonDeg": 180.837108,
+        "geodeticLatDeg": -23.156072
+      },
+      {
+        "jdUt": 2461365.5,
+        "eastLonDeg": 176.439932,
+        "geodeticLatDeg": -19.987277
+      }
+    ]
+  },
+  "subEarth": {
+    "source": "NASA/JPL Horizons API, observer table quantities 14 (sub-observer lon/lat) and 21 (light-time), center 500@399",
+    "note": "Longitude in the direction the header gives; latitude planetographic on the stated radii; orientation at time minus light-time",
+    "bodies": {
+      "Sun": {
+        "frame": "IAU_SUN",
+        "eastPositive": true,
+        "equatorialRadiusKm": 695700,
+        "polarRadiusKm": 695700,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 299.109363,
+            "latDeg": -2.99757,
+            "lightTimeMin": 8.17807848
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 341.766234,
+            "latDeg": 2.167015,
+            "lightTimeMin": 8.21696
+          }
+        ]
+      },
+      "Mercury": {
+        "frame": "IAU_MERCURY",
+        "eastPositive": false,
+        "equatorialRadiusKm": 2440.53,
+        "polarRadiusKm": 2438.26,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 225.697756,
+            "latDeg": -3.967219,
+            "lightTimeMin": 11.45680887
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 104.116354,
+            "latDeg": -1.210483,
+            "lightTimeMin": 8.3239732
+          }
+        ]
+      },
+      "Venus": {
+        "frame": "IAU_VENUS",
+        "eastPositive": true,
+        "equatorialRadiusKm": 6051.8,
+        "polarRadiusKm": 6051.8,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 323.929524,
+            "latDeg": 0.952488,
+            "lightTimeMin": 14.22123775
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 8.471336,
+            "latDeg": 1.403329,
+            "lightTimeMin": 3.02051819
+          }
+        ]
+      },
+      "Moon": {
+        "frame": "MOON_ME",
+        "eastPositive": true,
+        "equatorialRadiusKm": 1737.4,
+        "polarRadiusKm": 1737.4,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 358.716549,
+            "latDeg": -6.556142,
+            "lightTimeMin": 0.02007195
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 352.933282,
+            "latDeg": -4.630263,
+            "lightTimeMin": 0.02100144
+          }
+        ]
+      },
+      "Mars": {
+        "frame": "IAU_MARS",
+        "eastPositive": false,
+        "equatorialRadiusKm": 3396.19,
+        "polarRadiusKm": 3376.2,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 198.991842,
+            "latDeg": -7.909951,
+            "lightTimeMin": 20.04917029
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 265.636188,
+            "latDeg": 22.215696,
+            "lightTimeMin": 10.5156563
+          }
+        ]
+      },
+      "Jupiter": {
+        "frame": "IAU_JUPITER",
+        "eastPositive": false,
+        "equatorialRadiusKm": 71492,
+        "polarRadiusKm": 66854,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 336.671764,
+            "latDeg": 1.577203,
+            "lightTimeMin": 35.28517479
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 110.731696,
+            "latDeg": -0.345789,
+            "lightTimeMin": 43.15427493
+          }
+        ]
+      },
+      "Saturn": {
+        "frame": "IAU_SATURN",
+        "eastPositive": false,
+        "equatorialRadiusKm": 60268,
+        "polarRadiusKm": 54364,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 331.775376,
+            "latDeg": -1.170209,
+            "lightTimeMin": 80.79912138
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 222.543752,
+            "latDeg": -7.58557,
+            "lightTimeMin": 72.84811021
+          }
+        ]
+      },
+      "Uranus": {
+        "frame": "IAU_URANUS",
+        "eastPositive": true,
+        "equatorialRadiusKm": 25559,
+        "polarRadiusKm": 24973,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 3.751235,
+            "latDeg": 69.51601,
+            "lightTimeMin": 155.98300467
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 28.40533,
+            "latDeg": 74.684118,
+            "lightTimeMin": 153.42638279
+          }
+        ]
+      },
+      "Neptune": {
+        "frame": "IAU_NEPTUNE",
+        "eastPositive": false,
+        "equatorialRadiusKm": 24764,
+        "polarRadiusKm": 24341,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 292.675055,
+            "latDeg": -20.796431,
+            "lightTimeMin": 249.98409188
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 302.048192,
+            "latDeg": -19.966129,
+            "lightTimeMin": 243.90150949
+          }
+        ]
+      },
+      "Pluto": {
+        "frame": "IAU_PLUTO",
+        "eastPositive": true,
+        "equatorialRadiusKm": 1188.3,
+        "polarRadiusKm": 1188.3,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 245.999464,
+            "latDeg": 59.652607,
+            "lightTimeMin": 302.13131292
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 342.894025,
+            "latDeg": 59.511717,
+            "lightTimeMin": 299.86502189
+          }
+        ]
+      },
+      "Io": {
+        "frame": "IAU_IO",
+        "eastPositive": false,
+        "equatorialRadiusKm": 1829.4,
+        "polarRadiusKm": 1815.7,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 215.662651,
+            "latDeg": 1.411236,
+            "lightTimeMin": 35.2661285
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 230.125215,
+            "latDeg": -0.286691,
+            "lightTimeMin": 43.1392476
+          }
+        ]
+      },
+      "Europa": {
+        "frame": "IAU_EUROPA",
+        "eastPositive": false,
+        "equatorialRadiusKm": 1562.6,
+        "polarRadiusKm": 1559.5,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 165.907829,
+            "latDeg": 0.997187,
+            "lightTimeMin": 35.24917176
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 215.966504,
+            "latDeg": -0.755512,
+            "lightTimeMin": 43.12312852
+          }
+        ]
+      },
+      "Ganymede": {
+        "frame": "IAU_GANYMEDE",
+        "eastPositive": false,
+        "equatorialRadiusKm": 2631.2,
+        "polarRadiusKm": 2631.2,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 231.465966,
+            "latDeg": 1.509749,
+            "lightTimeMin": 35.24626475
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 299.245751,
+            "latDeg": -0.228126,
+            "lightTimeMin": 43.18138912
+          }
+        ]
+      },
+      "Callisto": {
+        "frame": "IAU_CALLISTO",
+        "eastPositive": false,
+        "equatorialRadiusKm": 2410.3,
+        "polarRadiusKm": 2410.3,
+        "rows": [
+          {
+            "jdUt": 2461041.5,
+            "lonDeg": 336.569817,
+            "latDeg": 1.153296,
+            "lightTimeMin": 35.38218833
+          },
+          {
+            "jdUt": 2461365.5,
+            "lonDeg": 90.426264,
+            "latDeg": -0.399034,
+            "lightTimeMin": 43.15290796
+          }
+        ]
+      }
+    }
+  }
+}

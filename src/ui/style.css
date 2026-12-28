@@ -1,0 +1,363 @@
+/* Anek (Ek Type, OFL): one Indian family drawn for Latin and Devanagari together. public/fonts/OFL.txt */
+@font-face {
+  font-family: "Anek"; src: url("/fonts/anek-latin.woff2") format("woff2");
+  font-weight: 100 800; font-stretch: 75% 125%; font-display: swap;
+}
+/* Only the letters of विचरण. */
+@font-face {
+  font-family: "Anek"; src: url("/fonts/anek-devanagari-vicharan.woff2") format("woff2");
+  font-weight: 300; font-stretch: 100%; font-display: swap; unicode-range: U+91a, U+923, U+930, U+935, U+93f;
+}
+
+:root {
+  color-scheme: dark;
+  /* Space is black, text is moonlight, and the one accent is sunlight: the only light in the scene. */
+  --bg: #000;
+  --ink: #e9edf2;
+  --muted: #a3adbd;
+  --accent: #f5c877;
+  --panel: rgb(7 10 17 / 0.95);
+  --line: rgb(233 237 242 / 0.16);
+  /* Planet orbit lines in the 3D scene; read by explorer.ts. */
+  --orbit: #3a4a66;
+  /* Constellation lines; read by explorer.ts. Stylised: faint so they never outshine the stars. */
+  --constellation: #33435f;
+  /* Spacecraft paths and markers; read by explorer.ts. Stylised colour. */
+  --spacecraft: #b98f52;
+  /* Small moons that go around backwards; read by explorer.ts. Stylised colour. */
+  --retrograde: #7fb4e6;
+  /* Clear of rounded corners and notches. */
+  --edge: max(clamp(1rem, 2.4vw, 2.25rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  /* The line at the very bottom; the deck sits on it. */
+  --footer-height: calc(2rem + env(safe-area-inset-bottom));
+  --deck-height: calc(8.25rem + var(--footer-height));
+  font-family: "Anek", system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.45;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+[hidden] { display: none !important; }
+a { color: inherit; text-underline-offset: 0.2em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+button, select, input { font: inherit; color: inherit; }
+button, summary { cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1.5rem; }
+.actions button {
+  min-height: 2.75rem; padding: 0.35rem 1.15rem 0.25rem; border-radius: 1.4rem;
+  background: rgb(0 0 0 / 0.45); border: 1px solid rgb(233 237 242 / 0.38);
+}
+.actions button:hover { border-color: var(--ink); }
+.actions .primary { background: var(--accent); border-color: var(--accent); color: #191204; font-weight: 600; }
+.actions .primary:hover { background: #ffdb9a; border-color: #ffdb9a; }
+
+/* ---- 3D view and its labels ---- */
+.vch-root { position: fixed; inset: 0; outline: none; }
+.vch-root:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.vch-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.vch-canvas:active { cursor: grabbing; }
+.vch-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.vch-label {
+  position: absolute; left: 0; top: 0; font-size: 0.875rem; line-height: 1.2;
+  color: var(--ink); padding-left: 12px; white-space: nowrap;
+  text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg);
+}
+.vch-label::before {
+  content: ""; position: absolute; left: -4px; top: 50%; width: 8px; height: 8px;
+  margin-top: -5px; border: 1px solid var(--ink); border-radius: 50%; opacity: 0.7;
+}
+.vch-label--moon { color: var(--muted); }
+.vch-label--moon::before { width: 5px; height: 5px; left: -2.5px; margin-top: -3.5px; }
+.vch-label--constellation { padding-left: 0; font-stretch: 125%; font-weight: 300; color: #8291ad; }
+.vch-label--constellation::before { content: none; }
+/* Spacecraft: a small diamond, so they never read as natural bodies. */
+.vch-label--craft { color: #d3ae78; font-size: 0.8125rem; }
+.vch-label--craft::before { border-color: var(--spacecraft); border-radius: 0; transform: rotate(45deg); width: 5px; height: 5px; left: -2.5px; margin-top: -3.5px; opacity: 1; }
+.vch-label--star::before { width: 16px; height: 16px; left: -8px; margin-top: -9px; border-color: var(--accent); opacity: 1; }
+
+/* ---- Top bar ---- */
+#top {
+  position: fixed; z-index: 3; inset: 0 0 auto; padding: calc(1rem + env(safe-area-inset-top)) var(--edge) 1rem; display: flex; justify-content: space-between;
+  align-items: center; gap: 1rem; pointer-events: none;
+}
+#top > * { pointer-events: auto; }
+#top h1 { font-size: 1.375rem; font-weight: 400; font-stretch: 125%; line-height: 1; white-space: nowrap; }
+#home { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+#home:hover { color: var(--accent); }
+#top h1 svg { width: 2.1rem; height: 2.1rem; margin: -0.3rem 0.5rem 0 -0.2rem; }
+#top h1 span { font-weight: 300; font-size: 1.125rem; color: var(--muted); margin-left: 0.6rem; }
+#menu { display: none; }
+#tools { display: flex; align-items: center; gap: 0.15rem; }
+#tools > button, #tools summary {
+  display: flex; align-items: center; min-height: 2.75rem; padding: 0.2rem 0.8rem 0; list-style: none;
+  background: none; border: 0; font-size: 0.9375rem; white-space: nowrap; color: var(--ink); text-shadow: 0 0 6px #000;
+}
+#tools summary::-webkit-details-marker { display: none; }
+#tools > button:hover, #tools summary:hover, #tools details[open] summary { color: var(--accent); }
+#sound[aria-pressed="true"] { color: var(--accent); }
+#sound[aria-pressed="true"]::after { content: "on"; margin-left: 0.35rem; }
+.panel {
+  position: fixed; top: 4.25rem; right: var(--edge); width: min(27rem, calc(100% - 2 * var(--edge)));
+  max-height: calc(100% - 5rem - var(--deck-height)); overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain;
+  padding: 1.25rem 1.4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 0.75rem;
+  font-size: 0.9375rem; color: var(--muted);
+}
+.panel h2 { font-size: 1.125rem; font-weight: 500; color: var(--ink); }
+.panel * + h2 { margin-top: 1.5rem; }
+.panel h3 { font-size: 0.9375rem; font-weight: 600; color: var(--ink); margin-top: 1.25rem; }
+.panel p { margin-top: 0.4rem; }
+.panel li + li { margin-top: 0.45rem; }
+.panel ul { margin-top: 0.6rem; }
+kbd { font: inherit; font-weight: 600; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.35rem; }
+.field, .check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; color: var(--ink); }
+.check input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+select, input[type="datetime-local"] {
+  min-height: 2.25rem; padding: 0.15rem 0.6rem 0; background: rgb(0 0 0 / 0.5); border: 1px solid var(--line); border-radius: 0.5rem;
+  color-scheme: dark; max-width: 100%;
+}
+select option { background: #0a0e16; }
+.swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%; margin-right: 0.6rem; vertical-align: -0.02rem; }
+#star-legend b { color: var(--ink); font-weight: 600; }
+
+#moment-list li { padding: 0.9rem 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: center; margin: 0; }
+#moment-list strong { color: var(--ink); font-weight: 500; font-size: 1.0625rem; }
+#moment-list .when { font-variant-numeric: tabular-nums; }
+#moment-list p { grid-column: 1; margin: 0; }
+#moment-list button {
+  grid-column: 2; grid-row: 1 / span 3; min-height: 2.75rem; padding: 0.2rem 1rem 0.1rem; border-radius: 1.4rem;
+  background: none; border: 1px solid rgb(233 237 242 / 0.38); color: var(--ink);
+}
+#moment-list button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Missions: a long list, so rows off screen cost nothing until they are scrolled to. */
+#missions .panel { width: min(38rem, calc(100% - 2 * var(--edge))); }
+.mission-filters { margin-top: 0.6rem; }
+.mission-filters select { flex: 1; min-width: 0; min-height: 2.75rem; }
+.mission-filters fieldset { border: 0; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.mission-filters fieldset label { position: relative; }
+.mission-filters input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; width: 100%; height: 100%; }
+.mission-filters fieldset span { display: flex; align-items: center; min-height: 2.5rem; padding: 0.15rem 0.9rem 0; border: 1px solid var(--line); border-radius: 1.25rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mission-filters input:hover + span { border-color: var(--ink); }
+.mission-filters input:checked + span { border-color: var(--accent); color: var(--accent); }
+.mission-filters input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+#missions section h3 { position: sticky; top: -1.25rem; z-index: 1; margin: 1.4rem -1.4rem 0; padding: 0.7rem 1.4rem 0.45rem; background: #070a11; font-size: 1.5rem; font-weight: 200; font-stretch: 125%; }
+#missions section ul { margin: 0; }
+#missions section li {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: baseline; margin: 0; padding: 0.75rem 0; border-top: 1px solid var(--line);
+  content-visibility: auto; contain-intrinsic-size: auto 5.5rem;
+}
+#missions .mission-name { color: var(--ink); font-weight: 500; font-size: 1.0625rem; overflow-wrap: anywhere; }
+#missions .when { text-align: right; font-variant-numeric: tabular-nums; }
+#missions section p { grid-column: 1 / -1; margin: 0; }
+#missions section .about { color: var(--ink); max-width: 60ch; }
+#missions .mission-status { grid-column: 1; }
+#missions .mission-status::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.5rem; border-radius: 50%; border: 1px solid var(--muted); }
+#missions [data-status="working"] .mission-status { color: var(--accent); }
+#missions [data-status="working"] .mission-status::before { background: var(--accent); border-color: var(--accent); }
+#missions [data-status="ended"] .mission-status::before { background: var(--muted); }
+#missions [data-status="lost"] .mission-status::before { border-radius: 0; height: 1px; border-width: 1px 0 0; vertical-align: 0.28rem; }
+#missions section button { grid-column: 2; min-height: 2.75rem; padding: 0.2rem 1rem 0.1rem; border-radius: 1.4rem; background: none; border: 1px solid rgb(233 237 242 / 0.38); color: var(--ink); }
+#missions section button:hover { border-color: var(--accent); color: var(--accent); }
+
+#distances table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#distances caption { text-align: left; padding-bottom: 0.6rem; }
+#distances th, #distances td { padding: 0.15rem 0; text-align: right; font-weight: 400; }
+#distances thead th { border-bottom: 1px solid var(--line); padding-bottom: 0.35rem; vertical-align: bottom; }
+#distances :is(thead th, tbody th):first-child { text-align: left; }
+#distances td { color: var(--ink); padding-left: 0.75rem; white-space: nowrap; }
+#distances tbody button { color: var(--ink); background: none; border: 0; padding: 0.2rem 0; text-align: left; min-height: 1.75rem; }
+#distances tbody button:hover { color: var(--accent); }
+
+/* ---- The words over the scene: opening, journey, and the card of the world you are at ---- */
+#intro, #journey, #body-card {
+  position: fixed; z-index: 1; left: var(--edge); width: min(25rem, calc(100% - 2 * var(--edge)));
+}
+#intro, #journey { bottom: 14vh; width: min(32rem, calc(100% - 2 * var(--edge))); text-shadow: 0 0 14px #000, 0 0 3px #000; }
+#intro h2, #journey h2, .card-head h2 { font-stretch: 125%; font-weight: 200; line-height: 0.95; letter-spacing: -0.02em; text-wrap: balance; }
+#intro h2, #journey h2 { font-size: clamp(2.75rem, 6.4vw, 5.5rem); outline: none; }
+#intro p, #journey p { font-size: clamp(1.0625rem, 1.45vw, 1.25rem); margin-top: 1.1rem; max-width: 30rem; text-wrap: pretty; }
+#journey .live { color: var(--accent); margin-top: 0.7rem; font-variant-numeric: tabular-nums; }
+#journey .step { color: var(--muted); margin-left: 0.4rem; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  /* One orchestrated moment: the words of each stop settle in after the ship is under way. */
+  #intro:not([hidden]), #journey[data-arriving="true"] > :not(.actions) { animation: settle 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  @keyframes settle { from { opacity: 0; } }
+}
+
+#body-card {
+  bottom: calc(var(--deck-height) + 1rem); max-height: calc(100% - var(--deck-height) - 6rem); overflow-y: auto; scrollbar-width: thin;
+  text-shadow: 0 0 10px #000, 0 0 3px #000; padding: 4px;
+}
+/* Low over a world, its bright side may be behind the words. */
+body[data-close="true"]:not([data-scene]) #top { background: linear-gradient(rgb(0 0 0 / 0.6), transparent); }
+body[data-close="true"] #body-card { background: rgb(0 0 0 / 0.6); border-radius: 0.75rem; padding: 0.9rem 1rem; margin-left: -1rem; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.card-head h2 { font-size: clamp(2.25rem, 4vw, 3.5rem); overflow-wrap: anywhere; }
+.card-head h2[data-long="true"] { font-size: clamp(1.75rem, 2.8vw, 2.5rem); }
+.card-head button { flex: none; width: 2.75rem; height: 2.75rem; font-size: 1.5rem; line-height: 1; background: none; border: 0; color: var(--muted); }
+.card-head button:hover { color: var(--ink); }
+.card-kind { color: var(--muted); margin-top: 0.35rem; }
+.card-story { margin-top: 0.8rem; font-size: 1.0625rem; text-wrap: pretty; }
+.card-story:empty { display: none; }
+#body-card dl { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1.25rem; margin-top: 0.9rem; font-size: 0.9375rem; }
+#body-card dt { color: var(--muted); }
+#body-card dd { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#body-card .actions { margin-top: 0.9rem; }
+#body-card .actions:empty, .card-aside:empty { display: none; }
+#body-card .actions button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.card-aside { margin-top: 0.7rem; font-size: 0.9375rem; color: var(--muted); }
+.card-more { margin-top: 0.8rem; font-size: 0.9375rem; }
+.card-more summary { min-height: 2.25rem; display: list-item; padding-top: 0.4rem; color: var(--ink); }
+.card-more[open] { background: var(--panel); border-radius: 0.75rem; padding: 0.3rem 1rem 1rem; margin-inline: -0.25rem; text-shadow: none; }
+.card-note, .card-source { margin-top: 0.8rem; color: var(--muted); font-size: 0.875rem; }
+
+#hud {
+  position: fixed; z-index: 1; left: 50%; transform: translateX(-50%); bottom: calc(var(--deck-height) + 1.25rem); text-align: center;
+  white-space: pre-line; font-size: 0.9375rem; font-variant-numeric: tabular-nums; color: var(--ink); pointer-events: none; text-shadow: 0 0 6px #000;
+}
+#zoom { position: fixed; z-index: 1; right: var(--edge); bottom: calc(var(--deck-height) + 1rem); display: grid; border: 1px solid var(--line); border-radius: 1.4rem; background: rgb(0 0 0 / 0.45); }
+#zoom button { width: 2.75rem; height: 2.75rem; font-size: 1.375rem; line-height: 1; background: none; border: 0; }
+#zoom button:hover { color: var(--accent); }
+
+/* ---- The deck: the clock, and the solar system as a line ---- */
+#deck { position: fixed; z-index: 2; inset: auto 0 0; height: var(--deck-height); padding: 0 var(--edge); background: linear-gradient(transparent, rgb(0 0 0 / 0.72) 45%); pointer-events: none; }
+#deck > * { pointer-events: auto; }
+#time-controls { position: absolute; right: var(--edge); top: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+#time-controls button { min-height: 2.25rem; padding: 0.15rem 0.8rem 0.05rem; background: rgb(0 0 0 / 0.5); border: 1px solid var(--line); border-radius: 0.5rem; }
+#time-controls button:hover { border-color: var(--ink); }
+#time-controls .unit { color: var(--muted); }
+.time-state { display: flex; align-items: center; gap: 0.45rem; margin-right: 0.3rem; }
+.time-state::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1px solid var(--muted); margin-top: -0.15rem; }
+.time-state[data-live="true"]::before { background: var(--accent); border-color: var(--accent); }
+
+#rail-moons { position: absolute; left: var(--edge); top: 0.1rem; display: flex; gap: 0.25rem; max-width: calc(100% - 2 * var(--edge) - 47rem); overflow-x: auto; scrollbar-width: none; }
+#rail-moons button { white-space: nowrap; }
+#rail-moons button { min-height: 2.25rem; padding: 0.15rem 0.8rem 0.05rem; background: rgb(0 0 0 / 0.5); border: 1px solid var(--line); border-radius: 1.2rem; font-size: 0.9375rem; }
+#rail-moons button:hover { border-color: var(--ink); }
+#rail-moons button[aria-current] { color: var(--accent); border-color: var(--accent); }
+.rail-scroll { position: absolute; left: var(--edge); right: var(--edge); bottom: var(--footer-height); height: 5.25rem; }
+#rail-worlds { position: absolute; inset: 0 2rem 0 1.25rem; }
+#rail-worlds::before { content: ""; position: absolute; left: 0; right: 0; top: 2rem; height: 1px; background: linear-gradient(90deg, var(--accent), rgb(245 200 119 / 0.28) 22%, var(--line)); }
+#rail-worlds li { position: absolute; top: 0; left: var(--at); }
+#rail-worlds button {
+  position: absolute; transform: translateX(-50%); width: 3.6rem; height: 5rem; padding: 3rem 0 0; background: none; border: 0;
+  font-size: 0.9375rem; line-height: 1; color: var(--muted); text-shadow: 0 0 5px #000;
+}
+#rail-worlds button::before {
+  content: ""; position: absolute; left: 50%; top: 2rem; width: var(--dot); height: var(--dot); transform: translate(-50%, -50%);
+  border-radius: 50%; background: var(--tone); transition: box-shadow 0.2s;
+}
+#rail-worlds button:hover { color: var(--ink); }
+#rail-worlds button:hover::before { box-shadow: 0 0 0 4px #000, 0 0 0 5px var(--ink); }
+#rail-worlds button[aria-current] { color: var(--ink); font-weight: 600; }
+#rail-worlds button[aria-current]::before { box-shadow: 0 0 0 4px #000, 0 0 0 5px var(--accent); }
+/* The ship: a small pointer riding above the line at its distance from the Sun. */
+#rail-ship {
+  position: absolute; left: 1.25rem; top: 0.35rem; width: 0; height: 0; margin-left: -5px; border: 5px solid transparent; border-top: 8px solid var(--accent); border-bottom: 0;
+  pointer-events: none;
+}
+
+#credit {
+  position: fixed; z-index: 2; inset: auto 0 0; height: var(--footer-height); padding: 0.3rem var(--edge) 0; text-align: center;
+  font-size: 0.8125rem; line-height: 1.4; color: var(--muted); text-shadow: 0 0 5px #000, 0 0 2px #000; pointer-events: none;
+}
+
+/* During the opening and the journey the scene has the screen to itself. */
+body:is([data-scene="intro"], [data-scene="journey"]) :is(#deck, #zoom, #body-card, #hud) { display: none; }
+body[data-scene="journey"] #tools > :not(#sound) { display: none; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.no-script { position: fixed; inset: auto var(--edge) 20vh; max-width: 30rem; font-size: 1.25rem; }
+
+/* Embedded in Kaksha (docs/EMBEDDING.md): the host has the clock, the table and the page title. */
+body[data-embed="true"] :is(#top h1, #start-journey, #missions, #moments, #distances, #time-controls, #credit) { display: none; }
+body[data-embed="true"] #top { justify-content: flex-end; }
+body[data-embed="true"] #hud { inset: 1.6rem auto auto var(--edge); transform: none; text-align: left; }
+
+/* No 3D view (src/ui/text-only.ts): the explanation and the table stay; everything that drives the scene goes. */
+body[data-text-only="true"] { overflow: auto; }
+body[data-text-only="true"] :is(#deck, #zoom, #intro, #menu, #tools > :not(#distances), #distances > summary) { display: none; }
+body[data-text-only="true"] #hud { inset: 4.5rem auto auto var(--edge); transform: none; text-align: left; max-width: 40rem; }
+body[data-text-only="true"] .panel { top: 11rem; left: var(--edge); right: auto; width: min(40rem, calc(100% - 2 * var(--edge))); max-height: calc(100% - 13.5rem); }
+
+@media (max-width: 1080px) {
+  :root { --deck-height: calc(10.25rem + var(--footer-height)); }
+  .rail-scroll { left: 0; right: 0; overflow-x: auto; scrollbar-width: none; }
+  #rail-worlds, #rail-ship { margin-left: var(--edge); }
+  #rail-worlds { right: auto; width: 64rem; }
+  #rail-moons { left: 0; right: 0; max-width: none; padding-inline: var(--edge); }
+  #time-controls { left: var(--edge); right: auto; top: 2.7rem; }
+}
+
+/* Phones: the tools wait behind one button, and each opens as a page of its own with its name as the way back. */
+@media (max-width: 760px), (max-height: 520px) {
+  body:not([data-embed="true"]) #menu {
+    display: block; min-height: 2.75rem; padding: 0.2rem 1.1rem 0.1rem; margin: -0.4rem 0; border-radius: 1.4rem;
+    background: rgb(0 0 0 / 0.5); border: 1px solid rgb(233 237 242 / 0.38);
+  }
+  #top { padding-top: calc(0.8rem + env(safe-area-inset-top)); }
+  body[data-menu="true"] #top { z-index: 5; }
+  body:not([data-embed="true"], [data-text-only="true"]):not([data-menu="true"]) #tools { display: none; }
+  body:not([data-embed="true"], [data-text-only="true"]) #tools {
+    position: fixed; inset: calc(4.2rem + env(safe-area-inset-top)) var(--edge) auto; display: grid; max-height: calc(100dvh - 5.5rem - env(safe-area-inset-top)); overflow-y: auto;
+    padding: 0.5rem 0; background: #070a11; border: 1px solid var(--line); border-radius: 0.75rem;
+  }
+  body:not([data-embed="true"]) :is(#tools > button, #tools summary) { width: 100%; min-height: 3.1rem; padding-inline: 1.25rem; font-size: 1.125rem; text-align: left; }
+  body:not([data-embed="true"], [data-text-only="true"]) #tools details[open] > summary {
+    position: fixed; z-index: 3; inset: 0 0 auto; min-height: calc(3.6rem + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--edge) 0;
+    background: #070a11; border-bottom: 1px solid var(--line); color: var(--ink);
+  }
+  body:not([data-embed="true"], [data-text-only="true"]) #tools details[open] > summary::after { content: "Close"; margin-left: auto; color: var(--accent); font-size: 1rem; }
+  body:not([data-embed="true"], [data-text-only="true"]) .panel {
+    z-index: 2; inset: calc(3.6rem + env(safe-area-inset-top)) 0 0; width: auto; max-height: none; border: 0; border-radius: 0; background: #070a11;
+    padding: 1.25rem var(--edge) calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  body:not([data-text-only="true"]) #missions .panel { width: auto; }
+  #missions section h3 { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
+
+  #intro, #journey { bottom: calc(4dvh + var(--footer-height)); }
+  #body-card { width: calc(100% - 2 * var(--edge) - 3.5rem); max-height: 40dvh; }
+  /* The live figures wait with the rest, so the world keeps most of the screen. */
+  #body-card:not(:has(.card-more[open])) [data-card="live"] { display: none; }
+  #body-card dl { grid-template-columns: 1fr auto; }
+  body[data-close="true"] #body-card { margin-left: -0.5rem; padding: 0.6rem 0.5rem; }
+  #body-card .actions { margin-top: 0.7rem; }
+  #body-card .actions button { min-height: 2.5rem; padding-inline: 0.9rem; font-size: 0.9375rem; }
+  .card-story { font-size: 1rem; margin-top: 0.4rem; }
+  .card-kind { display: none; }
+  #body-card:has([aria-pressed="true"]) .card-story { display: none; }
+  #body-card dl { margin-top: 0.5rem; }
+  #time-controls { left: 0; right: 0; padding-inline: var(--edge); overflow-x: auto; scrollbar-width: none; gap: 0.4rem; }
+  #time-controls > * { flex: none; }
+  /* "Back to now" comes first when it is there, so it is never off the edge. */
+  #time-controls [data-time="now"] { order: -1; }
+  #time-controls select { flex: 1 0 5.25rem; width: 5.25rem; padding-inline: 0.4rem 0; }
+  #time-controls input { font-size: 0.875rem; padding-inline: 0.45rem 0.3rem; }
+  #time-controls input::-webkit-calendar-picker-indicator { margin-left: 0; }
+  #time-controls button { padding-inline: 0.65rem; }
+  .time-state { font-size: 0; gap: 0; margin: 0; }
+  :is(#rail-moons, #time-controls, #zoom) button, #time-controls :is(input, select) { min-height: 2.5rem; }
+}
+/* iOS zooms the page into any field with smaller type. */
+@supports (-webkit-touch-callout: none) {
+  select, input[type="datetime-local"], #time-controls input { font-size: 1rem; }
+}
+/* Phones on their side: words on the left, the world on the right, one row of worlds below. */
+@media (max-height: 520px) {
+  :root { --footer-height: calc(1.5rem + env(safe-area-inset-bottom)); --deck-height: calc(5.1rem + var(--footer-height)); }
+  #intro, #journey { bottom: calc(0.75rem + var(--footer-height)); width: min(26rem, 55vw); }
+  #intro h2, #journey h2 { font-size: 2.25rem; }
+  #intro p, #journey p { font-size: 1rem; margin-top: 0.6rem; }
+  #intro .actions, #journey .actions { margin-top: 0.8rem; }
+  #body-card { width: min(20rem, 42vw); max-height: calc(100dvh - var(--deck-height) - 4.6rem); }
+  .card-head h2 { font-size: 1.75rem; }
+  /* The clock moves up between the name and the menu. */
+  #time-controls { position: fixed; top: calc(0.75rem + env(safe-area-inset-top)); left: calc(var(--edge) + 13rem); right: calc(var(--edge) + 5.6rem); justify-content: flex-end; padding: 0; }
+  #time-controls select { flex: 0 1 auto; width: 8rem; }
+  body:not([data-embed="true"], [data-text-only="true"]) #tools { left: auto; width: 20rem; grid-template-columns: 1fr 1fr; }
+  #rail-moons { left: auto; right: calc(var(--edge) + 3.5rem); top: auto; bottom: 100%; max-width: calc(100vw - min(20rem, 42vw) - 2 * var(--edge) - 5rem); padding: 0; }
+  #zoom { bottom: calc(var(--deck-height) + 0.25rem); }
+}

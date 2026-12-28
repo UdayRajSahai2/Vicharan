@@ -1,0 +1,41 @@
+{
+  "name": "vicharan",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fly through today's solar system in the browser. Standalone, and embeddable in Kaksha.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "tsc --noEmit && vitest run && vite build",
+    "data:stars": "node scripts/fetch-stars.ts",
+    "data:horizons-fixtures": "node scripts/fetch-horizons-fixtures.ts",
+    "data:earth-roughness": "node scripts/make-earth-roughness.ts",
+    "data:live-clouds": "node scripts/fetch-live-clouds.ts",
+    "data:live-sun": "node scripts/fetch-live-sun.ts",
+    "data:milky-way": "node scripts/make-milky-way.ts",
+    "data:constellations": "node scripts/make-constellations.ts",
+    "data:spacecraft": "node scripts/fetch-spacecraft.ts",
+    "data:planet-textures": "node scripts/fetch-planet-textures.ts",
+    "data:moon-maps": "node scripts/fetch-moon-maps.ts",
+    "data:moon-relief": "node scripts/make-moon-relief.ts",
+    "data:moon-tracks": "node scripts/fetch-moon-tracks.ts",
+    "data:moon-elements": "node scripts/make-moon-elements.ts",
+    "data:stations": "node scripts/fetch-stations.ts",
+    "data:missions": "node scripts/make-missions.ts"
+  },
+  "dependencies": {
+    "astronomy-engine": "2.1.19",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.7",
+    "vitest": "5.1.1"
+  }
+}
