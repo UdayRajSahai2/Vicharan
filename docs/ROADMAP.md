@@ -64,6 +64,5 @@ Still to do by hand: as for M5, a real phone, a screen reader and the target lap
   - Trial built 2026-12-06 at the user's request: `pnpm data:live-clouds`, viewed with `?clouds=live`. Still to decide: whether it ships, the schedule and host, filling the polar-night gap, and the twilight seam between passes.
 - **Live Sun**: NASA SDO's latest picture of the Sun's surface (sunspots as they are today), wrapped onto the side facing Earth and dated in the HUD; the fixed map elsewhere and when `?t=` is far from the picture.
   - Trial built 2026-12-06 at the user's request: `pnpm data:live-sun`, viewed with `?sun=live`. Still to decide: whether it ships, the schedule and host (as for clouds), and whether to add a far-side estimate.
-- Refresh the stations' orbits daily with a scheduled deploy.
 - Asteroids (a bright subset from the JPL Small-Body Database).
 - Saved journeys (localStorage).

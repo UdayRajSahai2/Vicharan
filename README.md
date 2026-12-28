@@ -136,7 +136,7 @@ Some things are deliberately not real:
 
 Each dataset has a script (`pnpm data:<name>`) that writes to `public/data/`. Downloads are cached in `scripts/.cache/`, which is not committed. The full list of commands is in [AGENTS.md](AGENTS.md#commands).
 
-- **Space station orbits** go stale within days. `pnpm data:stations` refreshes them, and every deploy does too.
+- **Space station orbits** go stale within days. `pnpm data:stations` refreshes them, and so does every deploy, once a day at least.
 - **Spacecraft paths** need `VICHARAN_CONTACT` set to an email or URL, because JPL's fair-use policy asks for one.
 
 Sources, licences and check dates are in [docs/data-sources.md](docs/data-sources.md).
@@ -150,7 +150,7 @@ Sources, licences and check dates are in [docs/data-sources.md](docs/data-source
 
 ## Deployment
 
-Every push to `main` runs [deploy.yml](.github/workflows/deploy.yml), which refreshes the station orbits, runs `pnpm check` and publishes `dist/` to GitHub Pages. A failed check stops the deploy.
+Every push to `main`, and a daily schedule, runs [deploy.yml](.github/workflows/deploy.yml), which refreshes the station orbits, runs `pnpm check` and publishes `dist/` to GitHub Pages. A failed check stops the deploy.
 
 To set it up once:
 

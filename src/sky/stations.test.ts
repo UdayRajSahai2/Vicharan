@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { earthFrame, isStationData, type StationData, stationPresent, stationStateAt, stationTrust, toStations } from "./stations";
+import published from "../../public/data/stations.json";
+import { STATION_NAMES, earthFrame, isStationData, type StationData, stationPresent, stationStateAt, stationTrust, toStations } from "./stations";
 
 /** CelesTrak elements of 27 December 2026, kept fixed for the test. */
 const DATA: StationData = {
@@ -28,6 +29,14 @@ const REFERENCE: Record<string, [string, number, number, number][]> = {
   ],
 };
 const TOLERANCE_KM = 15;
+
+describe("public/data/stations.json", () => {
+  // Refreshed without anyone looking (.github/workflows/deploy.yml), so a bad download must stop the deploy.
+  it("holds believable orbits for every station", () => {
+    expect(isStationData(published)).toBe(true);
+    expect(published.stations.map((s) => s.name)).toEqual([...STATION_NAMES]);
+  });
+});
 
 describe("stations against JPL Horizons", () => {
   const cases = toStations(DATA).flatMap((s) => REFERENCE[s.name]!.map((ref) => ({ s, name: s.name, at: ref[0], ref })));

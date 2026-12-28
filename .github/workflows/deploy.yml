@@ -6,6 +6,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Once a day, for fresh station orbits (UTC; off the hour, when GitHub is less busy).
+  # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -29,8 +33,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Fresh orbits for the ISS, Hubble and Tiangong; if CelesTrak doesn't answer, the committed ones ship.
-      - run: node scripts/fetch-stations.ts
+      # Fresh orbits for the ISS, Hubble and Tiangong. If CelesTrak doesn't answer, the live site's copy (the
+      # last download that worked) ships again; if that fails too, the committed one.
+      - run: node scripts/fetch-stations.ts --or-from https://vicharan.udaybuilds.com/data/stations.json
+        timeout-minutes: 5
         continue-on-error: true
       # The same gate as locally: typecheck, tests, build into dist/.
       - run: pnpm check

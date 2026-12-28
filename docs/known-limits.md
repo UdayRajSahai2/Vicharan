@@ -117,7 +117,7 @@ What Vicharan simplifies, ignores or stylises. Keep this honest: every approxima
 ## Stations and Hubble
 
 - **Where they come from.** The ISS, Hubble and Tiangong follow their latest published orbit elements from CelesTrak, with the standard SGP4 model. Against JPL Horizons, the ISS and Hubble were within 15 km over two days.
-- **They age.** The error grows roughly with the square of the time, and an engine burn can shift a station at any moment. The card calls the place good for 3 days either side of the elements' date, rough up to 14 days, and beyond that says only the orbit is right. After a year, or before launch, they are hidden. Run `pnpm data:stations` to refresh; each deploy does it too.
+- **They age.** The error grows roughly with the square of the time, and an engine burn can shift a station at any moment. The card calls the place good for 3 days either side of the elements' date, rough up to 14 days, and beyond that says only the orbit is right. After a year, or before launch, they are hidden. The site is redeployed with fresh elements once a day; if CelesTrak doesn't answer, the last ones that worked are used. `pnpm data:stations` refreshes them by hand.
 - **"In Earth's shadow"** means the whole Sun is hidden behind a round Earth; light bent by the air is ignored.
 
 ## Missions
