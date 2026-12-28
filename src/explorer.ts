@@ -69,6 +69,8 @@ export interface TravelOptions {
   sunrise?: boolean;
   /** Share of the narrower side of the view the body fills. */
   fill?: number;
+  /** The most of the narrower side it may fill, where words leave it little room. */
+  maxFill?: number;
   /** Frame this much around the body, km from its centre, instead of its own size. */
   frameKm?: number;
   /** Length of the trip, seconds; 0 jumps. Always a jump when the visitor asks for reduced motion. */
@@ -144,6 +146,8 @@ export interface Explorer {
   setDrift(on: boolean): void;
   /** Moves the scene's centre by a share of the view's width (right) and height (down), to leave room for text. */
   setFrameShift(right: number, down: number): void;
+  /** Parts of the view the page has covered (flat [left, right, top, bottom] each, CSS px from its top left): no names are drawn there. */
+  setCovered(boxes: readonly number[]): void;
   /** Shows or hides the names and orbit lines. */
   showGuides(visible: boolean): void;
   /** Distances to a body or spacecraft this frame, or null for an unknown name (or a spacecraft outside its track). */
@@ -412,6 +416,8 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
   const labelWidth = new Float64Array(BODIES.length);
   const labelHeight = new Float64Array(BODIES.length);
   let labelBoxes = new Float64Array(BODIES.length * 4);
+  /** See setCovered. */
+  let coveredBoxes: readonly number[] = [];
   // Spacecraft, once set: tracks, their path lines and positions, and labels (sizes measured once).
   let craftTracks: readonly Spacecraft[] = [];
   let stations: readonly Station[] = [];
@@ -583,7 +589,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     const isSaturn = t.index === saturnIndex;
     const distanceKm = framingDistanceKm(
       options.frameKm ?? (isSaturn ? MAP_OUTER_KM : outerRadiusKm(info)),
-      options.fill ?? (isSaturn ? SATURN_FILL : USUAL_FILL),
+      Math.min(options.fill ?? (isSaturn ? SATURN_FILL : USUAL_FILL), options.maxFill ?? 1),
       fovRad,
       camera.aspect,
     );
@@ -1220,21 +1226,42 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     }
   }
 
+  /** Whether a label's text goes left of its marker: it would be cut off at the right edge, and there is room on the left. */
+  function goesLeft(x: number, widthPx: number): boolean {
+    const w = container.clientWidth;
+    return x <= w && x + widthPx > w && x - widthPx >= 0;
+  }
+
+  /** Moves a label to its marker's place on screen. */
+  function moveLabel(label: HTMLElement, x: number, y: number, widthPx: number) {
+    const left = goesLeft(x, widthPx);
+    label.classList.toggle("vch-label--left", left);
+    label.style.transform = `translate(${x}px, ${y}px) translate(${left ? "-100%" : "0"}, -50%)`;
+  }
+
+  /** Whether a box (screen px) touches any of the first `count` numbers of `boxes`, four to a box. */
+  function touchesAny(boxes: ArrayLike<number>, count: number, left: number, right: number, top: number, bottom: number): boolean {
+    for (let k = 0; k < count; k += 4) {
+      if (left < boxes[k + 1]! && right > boxes[k]! && top < boxes[k + 3]! && bottom > boxes[k + 2]!) return true;
+    }
+    return false;
+  }
+
   /** Labels placed so far this frame; their boxes are in labelBoxes. */
   let placedLabels = 0;
 
   /**
-   * Reserves the box a label at (x, y) would cover (screen px: the marker left of the anchor and
-   * the text, centred vertically). False, reserving nothing, if it overlaps a label already placed.
+   * Reserves the box a label at (x, y) would cover (screen px: the marker on the anchor and
+   * the text beside it, centred vertically). False, reserving nothing, if it overlaps a label already placed or the page's own words.
    */
   function reserveLabel(x: number, y: number, widthPx: number, heightPx: number): boolean {
-    const left = x - LABEL_MARKER_PX;
-    const right = x + widthPx;
+    const toLeft = goesLeft(x, widthPx);
+    const left = x - (toLeft ? widthPx : LABEL_MARKER_PX);
+    const right = x + (toLeft ? LABEL_MARKER_PX : widthPx);
     const top = y - heightPx / 2;
     const bottom = y + heightPx / 2;
-    for (let k = 0; k < placedLabels * 4; k += 4) {
-      if (left < labelBoxes[k + 1]! && right > labelBoxes[k]! && top < labelBoxes[k + 3]! && bottom > labelBoxes[k + 2]!) return false;
-    }
+    if (touchesAny(coveredBoxes, coveredBoxes.length, left, right, top, bottom)) return false;
+    if (touchesAny(labelBoxes, placedLabels * 4, left, right, top, bottom)) return false;
     const k = placedLabels * 4;
     labelBoxes[k] = left;
     labelBoxes[k + 1] = right;
@@ -1278,7 +1305,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     }
     craftShown[i] = shown ? 1 : 0;
     label.style.display = shown ? "block" : "none";
-    if (shown) label.style.transform = `translate(${craftX[i]}px, ${craftY[i]}px) translateY(-50%)`;
+    if (shown) moveLabel(label, craftX[i]!, craftY[i]!, craftWidth[i]!);
   }
 
   /**
@@ -1330,7 +1357,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
       label.style.display = opacity > 0 ? "block" : "none";
       if (opacity > 0) {
         label.style.opacity = opacity === 1 ? "" : opacity.toFixed(2);
-        label.style.transform = `translate(${screenX[i]}px, ${screenY[i]}px) translateY(-50%)`;
+        moveLabel(label, screenX[i]!, screenY[i]!, labelWidth[i]!);
       }
     }
     // Other spacecraft after every body: their labels never hide a planet's.
@@ -1489,6 +1516,9 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     setFrameShift(right, down) {
       frameShift.goalRight = right;
       frameShift.goalDown = down;
+    },
+    setCovered(boxes) {
+      coveredBoxes = boxes;
     },
     showGuides(visible) {
       guides = visible;

@@ -78,6 +78,11 @@ button, summary { cursor: pointer; }
 .vch-label--craft::before { border-color: var(--spacecraft); border-radius: 0; transform: rotate(45deg); width: 5px; height: 5px; left: -2.5px; margin-top: -3.5px; opacity: 1; }
 .vch-label--star::before { width: 16px; height: 16px; left: -8px; margin-top: -9px; border-color: var(--accent); opacity: 1; }
 
+/* Text on the left of its marker, near the right edge. */
+.vch-label--left { padding: 0 12px 0 0; }
+.vch-label--left::before { left: auto; right: -4px; }
+.vch-label--left:is(.vch-label--moon, .vch-label--craft)::before { left: auto; right: -2.5px; }
+
 /* ---- Top bar ---- */
 #top {
   position: fixed; z-index: 3; inset: 0 0 auto; padding: calc(1rem + env(safe-area-inset-top)) var(--edge) 1rem; display: flex; justify-content: space-between;
@@ -324,26 +329,63 @@ body[data-text-only="true"] .panel { top: 11rem; left: var(--edge); right: auto;
   #body-card:not(:has(.card-more[open])) [data-card="live"] { display: none; }
   #body-card dl { grid-template-columns: 1fr auto; }
   body[data-close="true"] #body-card { margin-left: -0.5rem; padding: 0.6rem 0.5rem; }
-  #body-card .actions { margin-top: 0.7rem; }
-  #body-card .actions button { min-height: 2.5rem; padding-inline: 0.9rem; font-size: 0.9375rem; }
+  #body-card .actions { margin-top: 0.7rem; gap: 0.4rem; }
+  #body-card .actions button { min-height: 2.5rem; padding-inline: 0.7rem; font-size: 0.9375rem; }
   .card-story { font-size: 1rem; margin-top: 0.4rem; }
   .card-kind { display: none; }
   #body-card:has([aria-pressed="true"]) .card-story { display: none; }
   #body-card dl { margin-top: 0.5rem; }
-  #time-controls { left: 0; right: 0; padding-inline: var(--edge); overflow-x: auto; scrollbar-width: none; gap: 0.4rem; }
+  #time-controls { gap: 0.4rem; }
   #time-controls > * { flex: none; }
-  /* "Back to now" comes first when it is there, so it is never off the edge. */
-  #time-controls [data-time="now"] { order: -1; }
-  #time-controls select { flex: 1 0 5.25rem; width: 5.25rem; padding-inline: 0.4rem 0; }
   #time-controls input { font-size: 0.875rem; padding-inline: 0.45rem 0.3rem; }
   #time-controls input::-webkit-calendar-picker-indicator { margin-left: 0; }
   #time-controls button { padding-inline: 0.65rem; }
-  .time-state { font-size: 0; gap: 0; margin: 0; }
   :is(#rail-moons, #time-controls, #zoom) button, #time-controls :is(input, select) { min-height: 2.5rem; }
+}
+/* Upright phones: the clock takes two rows, when and how fast, so nothing runs off the side. */
+@media (max-width: 760px) and (min-height: 521px) {
+  :root { --footer-height: calc(1.75rem + env(safe-area-inset-bottom)); --deck-height: calc(12.6rem + var(--footer-height)); }
+  #time-controls { right: var(--edge); top: 2.75rem; flex-wrap: wrap; row-gap: 0.2rem; }
+  #time-controls::after { content: ""; order: 1; flex: 0 0 100%; } /* ends the first row */
+  #time-controls :is(button, select) { order: 2; }
+  #time-controls input { flex: 1 1 0; min-width: 0; }
+  #time-controls select { flex: 1 1 0; min-width: 0; }
+  .time-state { margin-right: 0.1rem; }
+  .rail-scroll { height: 4.2rem; }
+  #rail-worlds::before { top: 1.6rem; }
+  #rail-worlds button { height: 4.2rem; padding-top: 2.5rem; }
+  #rail-worlds button::before { top: 1.6rem; }
+  #rail-ship { top: 0; }
+  /* Beside the world, so the words have the full width. */
+  #zoom { top: calc(4.4rem + env(safe-area-inset-top)); bottom: auto; display: flex; }
+  #body-card { bottom: calc(var(--deck-height) + 0.25rem); width: calc(100% - 2 * var(--edge)); }
+  #body-card .actions, .card-more { margin-top: 0.4rem; }
+}
+@media (max-width: 359px) {
+  .time-state { font-size: 0; gap: 0; } /* the dot alone */
+  #time-controls :is(button, select) { font-size: 0.8125rem; padding-inline: 0.45rem; }
 }
 /* iOS zooms the page into any field with smaller type. */
 @supports (-webkit-touch-callout: none) {
   select, input[type="datetime-local"], #time-controls input { font-size: 1rem; }
+}
+/* Too short for the story and the world together: the story opens with the figures. */
+@media (max-width: 760px) and (min-height: 521px) and (max-height: 620px), (max-height: 385px) {
+  #body-card:not(:has(.card-more[open])) .card-story { display: none; }
+}
+/* Small phones on their side: the mark alone stands for the name, which leaves the clock its place. */
+@media (max-height: 520px) and (max-width: 860px) {
+  body #home { font-size: 0; }
+  body #home span { display: none; }
+  body #top h1 svg { margin-right: 0; }
+  body #time-controls { left: calc(var(--edge) + 3rem); gap: 0.3rem; }
+  body #time-controls :is(button, select) { font-size: 0.8125rem; padding-inline: 0.5rem; }
+}
+@media (max-height: 520px) and (max-width: 640px) {
+  body #time-controls .time-state { display: none; }
+  body #time-controls input { font-size: 0.8125rem; }
+  body #time-controls select { flex: 1 1 0; min-width: 4rem; }
+  #body-card .actions button { font-size: 0.8125rem; padding-inline: 0.55rem; }
 }
 /* Phones on their side: words on the left, the world on the right, one row of worlds below. */
 @media (max-height: 520px) {
@@ -355,6 +397,7 @@ body[data-text-only="true"] .panel { top: 11rem; left: var(--edge); right: auto;
   #body-card { width: min(20rem, 42vw); max-height: calc(100dvh - var(--deck-height) - 4.6rem); }
   .card-head h2 { font-size: 1.75rem; }
   /* The clock moves up between the name and the menu. */
+  .time-state { font-size: 0; gap: 0; margin: 0; }
   #time-controls { position: fixed; top: calc(0.75rem + env(safe-area-inset-top)); left: calc(var(--edge) + 13rem); right: calc(var(--edge) + 5.6rem); justify-content: flex-end; padding: 0; }
   #time-controls select { flex: 0 1 auto; width: 8rem; }
   body:not([data-embed="true"], [data-text-only="true"]) #tools { left: auto; width: 20rem; grid-template-columns: 1fr 1fr; }

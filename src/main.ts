@@ -257,8 +257,17 @@ function setScene(next: typeof scene) {
   frameScene();
 }
 
+/** The parts of the page that names in the scene must not run under. */
+const COVERING = "#home, #menu, #tools, #body-card, #zoom, #time-controls, #rail-moons, .rail-scroll";
+
 /** Moves the scene aside so the words don't cover what they are about: right of them, or above on a tall screen. */
 function frameScene() {
+  const boxes: number[] = [];
+  for (const el of document.querySelectorAll(COVERING)) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0) boxes.push(r.left, r.right, r.top, r.bottom);
+  }
+  explorer.setCovered(boxes);
   const tall = tallView();
   if (scene === "intro") explorer.setFrameShift(tall ? 0 : 0.2, tall ? -0.13 : 0.04);
   else {
@@ -272,7 +281,14 @@ function roomAbove(words: HTMLElement): number {
   const middlePx = (byId("top").getBoundingClientRect().bottom + words.getBoundingClientRect().top) / 2;
   return Math.min(middlePx / window.innerHeight - 0.5, 0);
 }
+/** On a tall screen with the card open: the most of the width a world can fill and still sit clear of the words. */
+function cardFit(): TravelOptions {
+  if (!tallView() || !card.open) return {};
+  const roomPx = cardRoot.getBoundingClientRect().top - byId("top").getBoundingClientRect().bottom;
+  return { maxFill: Math.max((roomPx * 0.94) / window.innerWidth, 0.2) };
+}
 new ResizeObserver(frameScene).observe(cardRoot);
+new ResizeObserver(frameScene).observe(byId("rail-moons"));
 new ResizeObserver(frameScene).observe(byId("journey"));
 window.addEventListener("resize", frameScene);
 
@@ -310,6 +326,7 @@ if (withIntro) {
   showIntro();
 } else if (focusBody && !embedded) {
   openCard(focusBody);
+  if (tallView()) explorer.flyTo(focusBody, { ...cardFit(), durationS: 0 });
 }
 
 /** The name and logo: back to the opening, over Earth as it is now. */
@@ -353,10 +370,10 @@ function openCard(name: string) {
 function openBody(name: string, travel?: TravelOptions) {
   if (scene) setScene(null);
   clearSelection();
-  explorer.flyTo(name, travel);
   rail.setCurrent(name);
   sound.setPlace(name);
   openCard(name);
+  explorer.flyTo(name, { ...cardFit(), ...travel });
   announce(`Going to ${name}. Details open; press Escape to close.`);
 }
 
@@ -398,7 +415,7 @@ async function showMoons(planet: string, on: boolean) {
   const moons = entry?.moons ?? [];
   const dots = explorer.showMoons(planet, moons);
   const total = dots + BODIES.filter((b) => b.parent === planet).length;
-  explorer.flyTo(planet, { ...MOONS_VIEW, frameKm: Math.max(...moons.map((m) => m.aKm)) });
+  explorer.flyTo(planet, { ...MOONS_VIEW, ...cardFit(), frameKm: Math.max(...moons.map((m) => m.aKm)) });
   const missing = (entry?.known ?? total) - total;
   const text =
     `${total} of ${planet}\u2019s ${entry?.known} known moons, each where it is now. Blue ones go around backwards: probably strays it caught.` +

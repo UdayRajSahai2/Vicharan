@@ -10,11 +10,11 @@ export interface Clock {
 /** Speeds offered, in simulated seconds per real second. */
 export const RATES = [
   { rate: 1, label: "Real time" },
-  { rate: 60, label: "1 minute per second" },
-  { rate: 600, label: "10 minutes per second" },
-  { rate: 3_600, label: "1 hour per second" },
-  { rate: 86_400, label: "1 day per second" },
-  { rate: 1_000_000, label: "11.6 days per second" },
+  { rate: 60, label: "1 min per sec" },
+  { rate: 600, label: "10 min per sec" },
+  { rate: 3_600, label: "1 hour per sec" },
+  { rate: 86_400, label: "1 day per sec" },
+  { rate: 1_000_000, label: "11.6 days per sec" },
 ] as const;
 
 /**
