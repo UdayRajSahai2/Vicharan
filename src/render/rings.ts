@@ -16,7 +16,12 @@ const SEGMENTS = 192;
  * Overall brightness of the ring ice. Stylised: chosen so the B ring is about as bright as the
  * planet, as in photographs. How it varies with angle and thickness is computed.
  */
-const RING_BRIGHTNESS = 3.2;
+const RING_BRIGHTNESS = 6;
+/**
+ * Light left on the rings inside Saturn's shadow, as a share of sunlight. Stylised, like the faint fill
+ * light on every night side: without it the rings seem to be cut off where the shadow falls.
+ */
+const RING_FILL = 0.015;
 
 /** Uniforms shared by the rings and by the shadow they cast on Saturn. View space, km. */
 export interface RingUniforms {
@@ -56,15 +61,21 @@ uniform float uFlattening;
 // share of light a ring stops when seen face-on: opacity = 1 - exp( -depth ).
 vec4 ringAt( float radiusKm ) {
   float u = ( radiusKm - uRingInnerKm ) / ( uRingOuterKm - uRingInnerKm );
-  if ( u <= 0.0 || u >= 1.0 ) return vec4( 0.0 );
+  // Read before leaving: a pixel beside one that skipped the read gets a blurred copy of the map (a bright line).
   vec4 t = texture2D( uRingMap, vec2( u, 0.5 ) );
+  if ( u <= 0.0 || u >= 1.0 ) return vec4( 0.0 );
+  // The map's clear pixels are stored white, and smoothing mixes them into the edges; real ring colours stay below this.
+  t.rgb = min( t.rgb, vec3( 0.3 * t.a ) );
   // Where the map is nearly clear its colour is a bluish leftover; use a neutral ice grey there.
   vec3 ice = dot( t.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.06, 1.0, 0.9 );
   return vec4( mix( ice, t.rgb, smoothstep( 0.35, 0.8, t.a ) ), -log( 1.0 - min( t.a, 0.985 ) ) );
 }
 `;
 
-/** For applySunlight on Saturn: the shadow the rings cast on the planet, thinner where they are thinner. */
+/**
+ * For applySunlight on Saturn: the shadow the rings cast on the planet, thinner where they are thinner.
+ * Its night side also darkens towards the edge, so it reads as a ball, not a flat disc (stylised).
+ */
 export function ringShadowPatch(uniforms: RingUniforms) {
   return {
     uniforms,
@@ -73,10 +84,9 @@ export function ringShadowPatch(uniforms: RingUniforms) {
       vec3 toSunDir = normalize( uSunView - pointView );
       float climb = dot( toSunDir, uPoleView );
       float toPlane = dot( uPlanetView - pointView, uPoleView ) / ( abs( climb ) < 1e-4 ? 1e-4 : climb );
-      if ( toPlane > 0.0 ) {
-        float depth = ringAt( length( pointView + toSunDir * toPlane - uPlanetView ) ).a;
-        sunLeft *= exp( -depth / max( abs( climb ), 0.01 ) );
-      }`,
+      float depth = ringAt( length( pointView + toSunDir * toPlane - uPlanetView ) ).a;
+      if ( toPlane > 0.0 ) sunLeft *= exp( -depth / max( abs( climb ), 0.01 ) );
+      irradiance *= 1.5 * max( dot( normal, normalize( vViewPosition ) ), 0.0 );`,
   };
 }
 
@@ -130,7 +140,7 @@ void main() {
   float miss = length( p + s * ahead );
   float lit = ahead > 0.0 ? smoothstep( uEquatorialKm - 250.0, uEquatorialKm + 250.0, miss ) : 1.0;
   float opacity = 1.0 - exp( -t / m );
-  gl_FragColor = vec4( ring.rgb * ( light * ${RING_BRIGHTNESS.toFixed(2)} * lit * sunVisible( vPointView ) ), opacity );
+  gl_FragColor = vec4( ring.rgb * ( light * ${RING_BRIGHTNESS.toFixed(2)} * mix( ${RING_FILL}, 1.0, lit * sunVisible( vPointView ) ) ), opacity );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
