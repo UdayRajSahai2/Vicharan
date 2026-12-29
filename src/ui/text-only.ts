@@ -1,6 +1,6 @@
 import { BODIES, helioPositionsKm, type Vec3Km } from "../sky/bodies";
 import { distanceKm } from "../sky/frames";
-import { formatKm } from "./format";
+import { formatIst, formatKm } from "./format";
 
 /** One body's centre-to-centre distances, km. */
 export interface TextOnlyRow {
@@ -52,7 +52,7 @@ export function showTextOnly(opts: { root: HTMLElement; hud: HTMLElement; distan
   const tbody = distances.querySelector("tbody");
   if (!fromShipHeader || !caption || !tbody) return;
   fromShipHeader.textContent = "From Earth";
-  caption.textContent = `At ${atUtc.toISOString().slice(0, 16).replace("T", " ")} UTC, to each centre`;
+  caption.textContent = `At ${formatIst(atUtc)}, to each centre`;
   tbody.replaceChildren(
     ...distancesFromEarth(atUtc).map((r) => {
       const tr = document.createElement("tr");

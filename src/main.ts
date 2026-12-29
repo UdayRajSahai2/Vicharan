@@ -20,7 +20,8 @@ import { isSpacecraftData } from "./sky/spacecraft-data";
 import { isStationData, type StationTrust, toStations } from "./sky/stations";
 import { createBodyCard } from "./ui/body-card";
 import { createDistanceList, type DistanceEntry } from "./ui/distance-list";
-import { formatKm as fmtKm } from "./ui/format";
+import { formatIst, formatIstDay, formatIstTime, formatKm as fmtKm, toIst } from "./ui/format";
+import { createHowBig } from "./ui/how-big";
 import { createJourney } from "./ui/journey";
 import { createMissionsPanel } from "./ui/missions-panel";
 import { createMomentsPanel } from "./ui/moments-panel";
@@ -59,7 +60,7 @@ const distances = byId<HTMLDetailsElement>("distances");
 const moments = byId<HTMLDetailsElement>("moments");
 const missionsPanel = byId<HTMLDetailsElement>("missions");
 const menuButton = byId<HTMLButtonElement>("menu");
-/** Phones: panels cover most of the view, so they close once a choice is made. */
+/** Phones: the tools wait behind the menu button, and each panel covers the view. */
 const narrowView = window.matchMedia("(max-width: 760px), (max-height: 520px)");
 
 /** A ?t= time inside the range the clock accepts, or null. */
@@ -107,11 +108,16 @@ function announce(text: string, waitMs = 0) {
 const cardRoot = byId("body-card");
 const card = createBodyCard(cardRoot, {
   onClose: closeCard,
-  onMissions(place) {
-    setMenu(false);
-    missions.open(place);
-    missionsPanel.querySelector("summary")?.focus();
-  },
+  // Embedded, the panel is hidden (style.css), so the card doesn't offer it.
+  onMissions: embedded
+    ? null
+    : (place) => {
+        // On a phone the panel is inside the menu, so it only shows while the menu is open.
+        setMenu(narrowView.matches);
+        missionsFromCard = true;
+        missions.open(place);
+        missionsPanel.querySelector("summary")?.focus();
+      },
   onMoons: (planet, on) => void showMoons(planet, on),
 });
 const rail = createRail(byId("rail"), openPlace);
@@ -122,7 +128,7 @@ const distanceList = createDistanceList(
   BODIES.map((b) => b.name),
   (name) => {
     openBody(name);
-    closePanelOnPhone();
+    closeAfterChoice();
   },
 );
 // Fresh numbers as soon as it opens.
@@ -188,7 +194,7 @@ try {
 function onFrame(s: FrameState) {
   const flying = s.target === null && !s.travelling;
   const text =
-    (embedded ? `${s.time.toISOString().slice(0, 19).replace("T", " ")} UTC\n` : "") +
+    (embedded ? `${toIst(s.time).replace("T", " ")} IST\n` : "") +
     (flying
       ? `${fmtSpeed(s.speedKmS)} km/s (game speed)\n${fmtKm(s.nearest.surfaceKm)} above ${s.nearest.name}${s.atSurface ? ", as low as the ship goes" : ""}\n`
       : "") +
@@ -230,18 +236,23 @@ const timeControls = createTimeControls(byId("time-controls"), explorer, announc
 
 // --- The opening, the journey, and exploring freely ----------------------------
 /** What has the screen; null while exploring. */
-let scene: "intro" | "journey" | null = null;
+let scene: "intro" | "journey" | "how-big" | null = null;
+/** The last place the journey set off for: the ship may still be on its way when the visitor leaves. */
+let journeyTarget: string | null = null;
 
 const journey = createJourney(
   byId("journey"),
   explorer,
   announce,
   (target) => {
-    if (target) sound.setPlace(target);
+    if (!target) return;
+    journeyTarget = target;
+    sound.setPlace(target);
   },
   () => {
     setScene(null);
-    if (lastTarget && BODIES.some((b) => b.name === lastTarget)) openCard(lastTarget);
+    rail.setCurrent(journeyTarget);
+    if (journeyTarget && BODIES.some((b) => b.name === journeyTarget)) openCard(journeyTarget);
     root.focus();
   },
 );
@@ -298,6 +309,28 @@ function startJourney() {
   setScene("journey");
   journey.start();
 }
+
+/** The opening was up when "How big?" started, so leaving it goes back there. */
+let introUnderneath = false;
+const howBig = createHowBig({
+  root: byId("how-big"),
+  now: () => explorer.time(),
+  dataUrl: `${import.meta.env.BASE_URL}data/`,
+  announce,
+  onEnd() {
+    explorer.setPaused(false);
+    if (introUnderneath) showIntro();
+    else setScene(null); // back to the same place, with its card if it was open
+    root.focus();
+  },
+});
+byId("start-how-big").addEventListener("click", () => {
+  closePanels();
+  introUnderneath = scene === "intro";
+  setScene("how-big");
+  explorer.setPaused(true);
+  howBig.start();
+});
 byId("start-journey").addEventListener("click", startJourney);
 byId("intro-journey").addEventListener("click", startJourney);
 byId("intro-free").addEventListener("click", () => {
@@ -317,8 +350,7 @@ root.addEventListener("keydown", (e) => {
 /** The opening, for the time shown. */
 function showIntro() {
   const at = explorer.time();
-  const day = at.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  byId("intro-time").textContent = `at ${at.toISOString().slice(11, 16)} UTC on ${day}`;
+  byId("intro-time").textContent = `at ${formatIstTime(at)} on ${formatIstDay(at)}`;
   setScene("intro");
 }
 
@@ -333,6 +365,7 @@ if (withIntro) {
 function goHome() {
   closePanels();
   if (journey.active) journey.leave();
+  howBig.leave();
   closeCard();
   timeControls.run(new Date(), 1);
   explorer.flyTo("Earth", introView());
@@ -366,14 +399,20 @@ function openCard(name: string) {
   frameScene();
 }
 
-/** Goes to a body and opens its card. */
-function openBody(name: string, travel?: TravelOptions) {
+/** Goes to a body, leaving the card as it is. */
+function visitBody(name: string, travel: TravelOptions) {
   if (scene) setScene(null);
   clearSelection();
   rail.setCurrent(name);
   sound.setPlace(name);
+  explorer.flyTo(name, travel);
+}
+
+/** Goes to a body and opens its card. */
+function openBody(name: string) {
+  if (scene) setScene(null); // first: the card has no size to fit around during a scene
   openCard(name);
-  explorer.flyTo(name, { ...cardFit(), ...travel });
+  visitBody(name, cardFit());
   announce(`Going to ${name}. Details open; press Escape to close.`);
 }
 
@@ -398,7 +437,7 @@ const MOONS_VIEW: TravelOptions = { view: { phaseDeg: 48, elevationDeg: 38 }, fi
 async function showMoons(planet: string, on: boolean) {
   if (!on) {
     explorer.showMoons(null, []);
-    explorer.flyTo(planet);
+    explorer.flyTo(planet, cardFit());
     card.setMoons(false, "");
     return;
   }
@@ -447,11 +486,12 @@ function closeCard() {
 }
 
 createMomentsPanel(moments, byId("moment-list"), () => explorer.time(), ({ moment, start, rate, travel }) => {
-  moments.open = false;
+  closeAfterChoice();
   timeControls.run(start, rate);
-  openBody(moment.body, travel);
-  root.focus();
-  announce(`${moment.title}: the clock is set and running. Press Escape to close the details.`);
+  // The event is the thing to look at, so no card: clicking the world opens it.
+  if (card.open) closeCard();
+  visitBody(moment.body, travel);
+  announce(`${moment.title}: the clock is set and running.`);
 });
 
 // --- Tools -------------------------------------------------------------------------
@@ -466,17 +506,26 @@ function closePanels() {
   if (hadFocus) panel.querySelector("summary")?.focus();
 }
 
-function closePanelOnPhone() {
-  if (!narrowView.matches) return;
+/** A choice in a panel changes the view, so the panel gets out of its way. */
+function closeAfterChoice() {
   setMenu(false);
-  // Focus goes to the view rather than a hidden button.
+  // Focus goes to the view: on a phone the panel's own button is now hidden.
   const panel = openPanel();
   if (panel) panel.open = false;
   root.focus();
 }
 
+/** The missions panel was opened from a card, so closing it leads back there and not to the menu. */
+let missionsFromCard = false;
+missionsPanel.querySelector("summary")?.addEventListener("click", () => {
+  if (!missionsFromCard || !missionsPanel.open) return;
+  setMenu(false);
+  if (narrowView.matches) root.focus();
+});
+
 /** Phones: the tools wait behind one button. */
 function setMenu(open: boolean) {
+  if (!open) missionsFromCard = false;
   menuButton.setAttribute("aria-expanded", String(open));
   document.body.dataset.menu = String(open);
 }
@@ -496,7 +545,8 @@ document.addEventListener("keydown", (e) => {
   } else if (document.body.dataset.menu === "true") {
     setMenu(false);
     menuButton.focus();
-  } else if (journey.active) journey.leave();
+  } else if (howBig.active) howBig.leave();
+  else if (journey.active) journey.leave();
   else if (scene === "intro") leaveIntro();
   else if (card.open) closeCard();
 });
@@ -529,11 +579,19 @@ soundButton.addEventListener("click", () => soundButton.setAttribute("aria-press
 /** The catalogue given to the explorer, kept for star magnitudes. */
 let starCatalogue: StarCatalogue | null = null;
 
+/** Arrow keys change the list at every press, so on wide screens it stays open for them. */
+let starByKeyboard = false;
+starJump.addEventListener("keydown", () => {
+  starByKeyboard = true;
+});
+starJump.addEventListener("pointerdown", () => {
+  starByKeyboard = false;
+});
 starJump.addEventListener("change", () => {
   const star = starCatalogue?.named.find((n) => n.name === starJump.value);
   if (star) openStar(star, true);
   else closeCard();
-  closePanelOnPhone();
+  if (narrowView.matches || !starByKeyboard) closeAfterChoice();
 });
 showGuides.addEventListener("change", () => explorer.showGuides(scene === null && showGuides.checked));
 root.focus();
@@ -592,7 +650,7 @@ async function loadSpacecraft() {
   rail.setCraft(names);
   distanceList.addRows(names, (name) => {
     openCraft(name);
-    closePanelOnPhone();
+    closeAfterChoice();
   });
   distancesAtMs = -Infinity;
   // A link to a spacecraft can only be followed once its place is known.
@@ -744,7 +802,7 @@ async function loadSunPicture() {
     if (!isLiveSunMeta(meta)) throw new Error("sun-live.json failed validation");
     await explorer.loadSunPicture(`${data}sun-live.png`);
     sunLine = {
-      text: `Sun: real, courtesy of NASA/SDO and the HMI science team (via Helioviewer), ${meta.time.slice(0, 16).replace("T", " ")} UTC, side facing Earth`,
+      text: `Sun: real, courtesy of NASA/SDO and the HMI science team (via Helioviewer), ${formatIst(new Date(meta.time))}, side facing Earth`,
       refMs: Date.parse(meta.time),
       matchMs: LIVE_SUN_MATCH_MS,
     };

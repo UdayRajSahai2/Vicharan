@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDays, formatHours, formatKm, formatKmWithin, formatLightTime, formatSpeedWithin, formatWait } from "./format";
+import { formatDays, formatHours, formatIst, formatIstDay, formatIstTime, formatKm, formatKmWithin, formatLightTime, formatSpeedWithin, formatWait } from "./format";
 
 describe("format", () => {
   it("formats distances", () => {
@@ -32,6 +32,15 @@ describe("format", () => {
 
 describe("formatLightTime rounding", () => {
   it("never shows 60 seconds", () => expect(formatLightTime(539.7)).toBe("9 min 0 s"));
+});
+
+describe("Indian Standard Time", () => {
+  it("is 5:30 ahead of UTC, and carries the day, month and year over midnight", () => {
+    const t = new Date("2026-12-31T18:30:00Z");
+    expect(formatIst(t)).toBe("2027-01-01 00:00 IST");
+    expect(formatIstDay(t)).toBe("1 January 2027");
+    expect(formatIstTime(new Date("2026-12-28T22:50:00Z"))).toBe("04:20 IST");
+  });
 });
 
 describe("formatWait", () => {

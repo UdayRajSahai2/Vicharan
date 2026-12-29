@@ -22,7 +22,7 @@
 - Sun glow (a sprite, not bloom), an atmosphere rim on Earth, Venus and Mars (a cheap shader). Built 2026-12-06.
 - **Click to open** (added 2026-12-06 at the user's request): click or tap a body or its label to go there and open a card with live distances and light time, plus NASA fact-sheet figures; named stars too, with a "Look at" list. Built 2026-12-06.
 - **Constellations** (added 2026-12-06 at the user's request): the 88 IAU figures and names from Stellarium, off by default; star cards name their constellation. Built 2026-12-06.
-- **Time controls** (added 2026-12-06 at the user's request): play, pause, rate from ×1 to ×1,000,000, and a UTC date box (1900–2100); reuses `setTime` and `setRate`. Hidden in the Kaksha embed, which drives time itself. Built 2026-12-06.
+- **Time controls** (added 2026-12-06 at the user's request): play, pause, rate from ×1 to ×1,000,000, and a date box (1900–2100; UTC until 2026-12-29, then Indian Standard Time at the user's request); reuses `setTime` and `setRate`. Hidden in the Kaksha embed, which drives time itself. Built 2026-12-06.
 - Label decluttering: hide labels that overlap, and fade them by distance. Built 2026-12-06: the nearest body's label wins, then the Sun and planets, then moons; a moon's label fades as it closes on its planet's on screen.
 - A panel listing nearby bodies with distances (name to be our own; not "In your vicinity"). It is also the text alternative to the scene that ACCESSIBILITY.md requires. Built 2026-12-06 as "Distances": a table of every body, nearest first, with distance from the ship and from the Sun; each name goes there. Open by default on wide screens, closed on phones, hidden in the Kaksha embed.
 - No WebGL (a QC.md requirement): the page explains why and still shows the table, measured from Earth. Built 2026-12-14.
@@ -52,6 +52,12 @@ Still to do by hand: as for M5, a real phone, a screen reader and the target lap
 - **Missions:** past, present and planned, by place and status.
 - **Logo**, icons and a web app manifest.
 - **Phones:** one menu, a card that leaves room for the world, layouts for both orientations, lower sharpness instead of stutter.
+
+## M7: How big? (built 2026-12-29 at the user's request)
+Still to do by hand: as for M5, a real phone, a screen reader and the target laptop.
+- **One pull-back, 130 seconds:** from a car park at the Grand Canyon, past Earth, the planets, the stars, the Milky Way and the mapped galaxies, to the oldest light. Thirteen stops, from 200 metres across to 900 billion light-years.
+- **The visitor is in charge:** play, pause, Next, a slider, wheel and pinch, Leave at any moment. With reduced motion it waits and jumps from stop to stop.
+- Its 4.8 MB of data loads only when it is opened. Hidden in the Kaksha embed.
 
 ## M4: Embed (week 5)
 - Kaksha `/solar` loads Vicharan in an iframe and syncs time ([EMBEDDING.md](EMBEDDING.md)).

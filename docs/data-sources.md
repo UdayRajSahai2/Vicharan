@@ -47,6 +47,16 @@ Every data source, library and asset that affects what a visitor sees. Add a row
 | Sizes of the ISS, Hubble, Webb and Tiangong | [NASA station facts](https://www.nasa.gov/international-space-station/space-station-facts-and-figures/), [Hubble](https://science.nasa.gov/mission/hubble/observatory/design/electrical-power/) and [Webb](https://science.nasa.gov/mission/webb/) pages; [Wentian](https://english.www.gov.cn/news/topnews/202208/15/content_WS62fa3750c6d02e533532f2f2.html) and [Mengtian](https://news.cgtn.com/news/2022-10-31/Mengtian-The-last-critical-step-for-building-Tiangong-space-station-1ezXbWhQTba/index.html) reports | Facts | none needed | Our own models in `src/render/craft-models.ts` | 2026-12-28 |
 | Missions | [NASA Space Science Data Coordinated Archive](https://nssdc.gsfc.nasa.gov/nmc/) (launch dates); Wikipedia's lists of human spaceflights, missions to the Moon and space telescopes; our own descriptions | CC-BY-SA-4.0 for the file as a whole | "Missions" line in Help, with the licence and "changed and shortened" | Yes: `public/data/missions.json` | 2026-12-28 |
 | Logo, icons, link preview image | Our own: the logo is a hyperbola of eccentricity 1.8 seen tilted, the Sun at its focus; the preview is a capture of the app | none needed | none | `public/logo.svg`, `favicon.svg`, `icon-*.png`, `apple-touch-icon.png`, `share.jpg` | 2026-12-28 |
+| "How big?": the ground, 0.45 to 8 km across | [USGS The National Map](https://apps.nationalmap.gov/services/): NAIP aerial photographs (USDA) and USGS Imagery Only | US government work (public domain) | "aerial photographs from the U.S. Geological Survey and USDA NAIP" (Help panel) | Yes: `public/data/cosmos/ground-0.jpg` to `ground-3.jpg` | 2026-12-29 |
+| "How big?": the ground, 27 to 3,600 km across | [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api): Landsat WELD (2000-12-01), Blue Marble Next Generation | NASA data, free to use | "Landsat and Blue Marble pictures from NASA GIBS" (Help panel) | Yes: `ground-4.jpg` to `ground-8.jpg` | 2026-12-29 |
+| "How big?": 36,792 stars in 3D | HYG v4.1, as "Stars" | CC-BY-SA-4.0; the file keeps it | As "Stars" | Yes: `public/data/cosmos/stars.bin` (place, brightness, colour) | 2026-12-29 |
+| "How big?": nearby galaxies | 2MASS Redshift Survey, Huchra et al. 2012, [J/ApJS/199/26](https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/ApJS/199/26) through VizieR | Scientific use with citation | "the 2MASS Redshift Survey (Huchra and others 2012, by way of VizieR, CDS Strasbourg)" | Yes: part of `galaxies.bin` (places only) | 2026-12-29 |
+| "How big?": far galaxies and quasars | [SDSS DR18](https://www.sdss.org/dr18/) `SpecObj`, random shares | Public data, credit asked | "Sloan Digital Sky Survey DR18" with link | Yes: part of `galaxies.bin` (places only) | 2026-12-29 |
+| "How big?": 137 small galaxies near us | [Local Volume Database](https://github.com/apace7/local_volume_database), Pace 2024 | CC0-1.0 | Named with link | Yes: in `cosmos.json` | 2026-12-29 |
+| "How big?": the oldest light | WMAP nine-year ILC map, [NASA LAMBDA](https://lambda.gsfc.nasa.gov/product/wmap/dr5/ilc_map_get.html) | NASA data, free to use | "NASA/WMAP Science Team" | Yes: `oldest-light.png`, reprojected | 2026-12-29 |
+| Shape of the Milky Way | Reid et al. 2019, ApJ 885, 131, table 2 | Published values | "Reid and others 2019" | Constants in `src/sky/milky-way-arms.ts` | 2026-12-29 |
+| Distances from redshift | Planck 2018 results VI, table 2 with BAO (H0 67.66, matter 0.3111, flat); motion of the Sun from Planck 2018 I | Published values | none needed | Constants in `src/sky/cosmology.ts` | 2026-12-29 |
+| Words in "How big?" | Named in `src/ui/how-big.ts`; canyon figures from the [National Park Service](https://www.nps.gov/grca/learn/nature/grca-geology.htm) | Facts; our own wording | none needed | Our text | 2026-12-29 |
 
 ## How the data is produced
 
@@ -57,6 +67,7 @@ Every data source, library and asset that affects what a visitor sees. Add a row
 - `pnpm data:moon-tracks` asks Horizons for the moons' positions, one request at a time, cached in `scripts/.cache/moons/`; `pnpm data:moon-elements` fits the orbits and writes the test positions (about 90 s, no requests).
 - `pnpm data:stations` asks CelesTrak once per station.
 - `pnpm data:missions` rebuilds the list from cached NASA and Wikipedia pages and the hand-made tables in `scripts/mission-list.ts` and `scripts/mission-purposes.ts`. It stops if a mission has no description. Update `asOf` and the tables together.
+- `pnpm data:cosmos` (`scripts/make-cosmos.ts`) downloads the pictures and catalogues for "How big?" one at a time (about 32 MB, cached in `scripts/.cache/cosmos/`) and writes `public/data/cosmos/`. The aerial photo server often times out; it tries again, and a second run carries on from the cache.
 
 ## Planned (not yet used)
 

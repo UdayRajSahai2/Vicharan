@@ -30,6 +30,7 @@
       <button type="button" id="menu" aria-expanded="false" aria-controls="tools">Menu</button>
       <nav id="tools" aria-label="Tools">
         <button type="button" id="start-journey">Journey</button>
+        <button type="button" id="start-how-big">How big?</button>
         <details id="missions" name="tool">
           <summary>Missions</summary>
           <div class="panel">
@@ -84,6 +85,7 @@
               <li>Drag, or <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, to circle the world you are at</li>
               <li>Scroll, pinch, or <kbd>+</kbd> <kbd>−</kbd>, to move closer or farther</li>
               <li>Click a world, spacecraft or bright star to open it</li>
+              <li>In “How big?”, scroll or pinch to go in and out, and click the view to pause</li>
               <li>At Jupiter, Saturn, Uranus and Neptune, “Show all its moons” draws the small ones</li>
               <li><kbd>W</kbd> <kbd>S</kbd> to fly freely, <kbd>A</kbd> <kbd>D</kbd> to turn, <kbd>Q</kbd> <kbd>E</kbd> to roll, <kbd>B</kbd> to brake</li>
               <li><kbd>Esc</kbd> closes whatever is open</li>
@@ -91,6 +93,7 @@
             <h2>What is real here</h2>
             <p>Positions, sizes, tilts, spins, day and night, shadows and eclipses are computed for the time shown. Checked against NASA/JPL Horizons, no planet is more than 16 arcseconds from its true place seen from the Sun: a hundredth of the Moon’s width in our sky. The space stations and Hubble are placed from their latest measured orbits, good to about 15 km for a few days.</p>
             <p>Some things are not real. Flight ignores physics, sunlight is equally bright at every distance so you can see, clouds and storms are fixed pictures, and space has no sound.</p>
+            <p>In “How big?” the ground, stars, galaxies and oldest light are real pictures and measurements. The Milky Way from outside is a drawing, made from measurements of its arms and bar, because nobody has ever seen it from there. Brightness is turned up as the view widens, and the colours of the far galaxies and the oldest light are chosen to tell them apart.</p>
             <h2>The sound</h2>
             <p>Each world hums its own orbit: one trip around, raised by whole octaves until you can hear it. The Sun hums its real five-minute pulse.</p>
             <h2>Credits</h2>
@@ -106,6 +109,9 @@
               <li>Missions: NASA Space Science Data Coordinated Archive and Wikipedia’s lists of <a href="https://en.wikipedia.org/wiki/List_of_human_spaceflights" rel="noopener">human spaceflights</a>, <a href="https://en.wikipedia.org/wiki/List_of_missions_to_the_Moon" rel="noopener">missions to the Moon</a> and <a href="https://en.wikipedia.org/wiki/List_of_space_telescopes" rel="noopener">space telescopes</a>, changed and shortened (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>)</li>
               <li>Maps of the other moons and Pluto: <a href="https://astrogeology.usgs.gov/" rel="noopener">USGS Astrogeology Science Center</a> and NASA/JPL-Caltech, from Viking, Voyager, Galileo, Cassini and New Horizons images</li>
               <li>Moon relief: <a href="https://svs.gsfc.nasa.gov/4720" rel="noopener">NASA’s Scientific Visualization Studio, CGI Moon Kit</a> (LRO/LOLA)</li>
+              <li>“How big?”: aerial photographs from the U.S. Geological Survey and USDA NAIP. Landsat and Blue Marble pictures from <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" rel="noopener">NASA GIBS</a></li>
+              <li>Galaxies: <a href="https://www.sdss.org/" rel="noopener">Sloan Digital Sky Survey</a> DR18, the 2MASS Redshift Survey (Huchra and others 2012, by way of VizieR, CDS Strasbourg) and the <a href="https://github.com/apace7/local_volume_database" rel="noopener">Local Volume Database</a> (Pace 2024)</li>
+              <li>Shape of the Milky Way: Reid and others 2019. Oldest light: NASA/WMAP Science Team</li>
               <li>Typeface: <a href="https://github.com/EkType/Anek" rel="noopener">Anek</a> by Ek Type (SIL Open Font License)</li>
             </ul>
           </div>
@@ -131,6 +137,25 @@
         <button type="button" data-journey="back">Back</button>
         <button type="button" data-journey="leave">Leave the journey</button>
         <span class="step" data-journey="step"></span>
+      </div>
+    </section>
+
+    <section id="how-big" aria-labelledby="how-big-title" hidden>
+      <div class="big-view" data-big="view"></div>
+      <div class="big-foot">
+        <div class="big-words" data-big="words">
+          <h2 id="how-big-title" data-big="title"></h2>
+          <p data-big="text"></p>
+          <p class="live" data-big="live"></p>
+        </div>
+        <p class="big-status" data-big="status" role="status"></p>
+        <p class="big-across">From side to side: <strong data-big="across"></strong></p>
+        <div class="big-controls">
+          <button type="button" class="primary" data-big="play">Pause</button>
+          <button type="button" data-big="next">Next</button>
+          <input type="range" min="0" step="any" value="0" data-big="slider" aria-label="How far out" />
+          <button type="button" data-big="leave">Leave</button>
+        </div>
       </div>
     </section>
 
@@ -163,8 +188,8 @@
     <div id="deck">
       <div id="time-controls" role="group" aria-label="Time">
         <span data-time="state" class="time-state"></span>
-        <input type="datetime-local" data-time="at" step="1" aria-label="Time shown, UTC" />
-        <span class="unit" aria-hidden="true">UTC</span>
+        <input type="datetime-local" data-time="at" step="1" aria-label="Time shown, Indian Standard Time" />
+        <span class="unit" aria-hidden="true">IST</span>
         <button type="button" data-time="play">Pause</button>
         <select data-time="rate" aria-label="Speed of time"></select>
         <button type="button" data-time="now">Back to now</button>

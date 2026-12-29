@@ -11,6 +11,7 @@ It is a static site: no server, no accounts and no tracking. The priorities are 
 ## What you can do
 
 - **Take the journey.** Nine stops: Earth, the Moon, the Sun, Jupiter, Saturn, Neptune, Voyager 1, the Milky Way, and home.
+- **See how big it all is.** "How big?" pulls back without a cut from a car park at the Grand Canyon to the oldest light there is, through real photographs, stars and galaxies.
 - **Visit worlds.** The Sun, the planets, Pluto and every major moon, plus 347 small outer moons you can switch on at the giant planets.
 - **Find spacecraft.** 14 deep-space craft, including the Voyagers, New Horizons and James Webb, and the ISS, Hubble and Tiangong around Earth.
 - **Read about 805 missions.** Past, current and planned, each with a short note on what it was for.
@@ -98,7 +99,7 @@ flowchart LR
 
 - **Floating origin.** Graphics cards work in 32-bit floats, far too coarse for billions of kilometres. Positions stay in 64-bit kilometres on the CPU, and each frame is drawn relative to the ship at 0, 0, 0.
 - **Logarithmic depth buffer.** A spacecraft a few metres wide and Neptune, 4.5 billion km away, can be drawn in the same frame.
-- **One reference frame.** Everything is heliocentric J2000 ecliptic, in km, and time is UTC at every boundary. Units are part of the names (`radiusKm`, `simMs`).
+- **One reference frame.** Everything is heliocentric J2000 ecliptic, in km, and time is UTC in the code and in links. The page shows and reads Indian Standard Time. Units are part of the names (`radiusKm`, `simMs`).
 - **Data is fetched ahead of time.** Scripts write static files that ship with the site, so a visit depends on no third-party service.
 - **External input is checked.** Data files, URL options and messages from other pages go through hand-written guards. A bad file loses one feature, not the page.
 - **Work happens off the frame.** Textures decode in the background and materials compile before they are swapped in. If frames still run slow, sharpness drops in steps, to 60% at the lowest.

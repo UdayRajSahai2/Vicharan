@@ -1,4 +1,4 @@
-import { formatKm, formatKmWithin } from "./format";
+import { formatIst, formatKm, formatKmWithin } from "./format";
 
 /** One row: centre-to-centre distances in km, as `Explorer.measure` gives them. */
 export interface DistanceEntry {
@@ -70,7 +70,7 @@ export function createDistanceList(
   return {
     addRows,
     update(entries, atUtc) {
-      setText(caption, `At ${atUtc.toISOString().slice(0, 16).replace("T", " ")} UTC, to each centre`);
+      setText(caption, `At ${formatIst(atUtc)}, to each centre`);
       const present = new Set<string>();
       for (const e of entries) {
         const row = rows.get(e.name);

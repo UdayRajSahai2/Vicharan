@@ -142,6 +142,8 @@ export interface Explorer {
   approach(factor: number): void;
   /** Turns to face a direction on the sky, J2000, easing there. */
   faceSky(raHours: number, decDeg: number): void;
+  /** Stops drawing while something else covers the view. The clock keeps up with the real one when it starts again. */
+  setPaused(on: boolean): void;
   /** Slowly circles the body the ship is parked at. Ignored when the visitor asks for reduced motion. */
   setDrift(on: boolean): void;
   /** Moves the scene's centre by a share of the view's width (right) and height (down), to leave room for text. */
@@ -958,6 +960,9 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
 
   let last = performance.now();
   let raf = 0;
+  let paused = false;
+  /** The first frame has been asked for (its shaders are ready). */
+  let started = false;
 
   function frame(now: number) {
     // Clamp: a background tab must not teleport the ship. Floor at 0: the first rAF timestamp
@@ -1485,7 +1490,8 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
   void renderer.compileAsync(scene, camera).then(() => {
     if (destroyed) return;
     last = performance.now();
-    raf = requestAnimationFrame(frame);
+    started = true;
+    if (!paused) raf = requestAnimationFrame(frame);
   });
 
   return {
@@ -1509,6 +1515,12 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     approach,
     faceSky(raHours, decDeg) {
       face(raDecToSceneUnit(raHours, decDeg, [0, 0, 0]));
+    },
+    setPaused(on) {
+      if (paused === on || destroyed) return;
+      paused = on;
+      if (on) cancelAnimationFrame(raf);
+      else if (started) raf = requestAnimationFrame(frame);
     },
     setDrift(on) {
       drift = on;

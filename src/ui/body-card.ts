@@ -5,7 +5,7 @@ import { BODY_MAP_FILES } from "../sky/body-maps";
 import { CRAFT_STORIES, STORIES } from "../sky/stories";
 import { BODIES } from "../sky/bodies";
 import type { NamedStar } from "../sky/star-catalogue";
-import { formatDays, formatHours, formatKm, formatKmWithin, formatLightTime, formatSpeedWithin } from "./format";
+import { formatDays, formatHours, formatKm, formatKmWithin, formatLightTime, formatSpeedWithin, toIst } from "./format";
 
 /** Speed of light, km/s (exact, SI definition of the metre). */
 const LIGHT_KM_S = 299_792.458;
@@ -114,7 +114,8 @@ export interface BodyCard {
 export interface BodyCardActions {
   /** The visitor closed the card. */
   onClose: () => void;
-  onMissions: (place: Place) => void;
+  /** Opens the missions to a place; null where there is no missions panel. */
+  onMissions: ((place: Place) => void) | null;
   /** Show or hide the small moons of a planet. */
   onMoons: (planet: string, on: boolean) => void;
 }
@@ -131,6 +132,7 @@ export function createBodyCard(root: HTMLElement, { onClose, onMissions, onMoons
   root.querySelector<HTMLButtonElement>("[data-card=close]")!.addEventListener("click", onClose);
 
   const actions = root.querySelector<HTMLElement>("[data-card=actions]")!;
+  const more = root.querySelector<HTMLDetailsElement>(".card-more")!;
   const aside = root.querySelector<HTMLElement>("[data-card=aside]")!;
   let moonsButton: HTMLButtonElement | null = null;
   let shownStation: string | null = null;
@@ -181,6 +183,7 @@ export function createBodyCard(root: HTMLElement, { onClose, onMissions, onMoons
     story.textContent = storyText;
     liveList.replaceChildren();
     list.replaceChildren();
+    more.open = false; // opened for the last subject; left open it would cover the next one
     root.scrollTop = 0;
   }
 
@@ -244,7 +247,7 @@ export function createBodyCard(root: HTMLElement, { onClose, onMissions, onMoons
       setText(stationRows.lap, `${r.periodMin.toFixed(1)} minutes`);
       setText(stationRows.fromShip, r.fromShipKm < 10 ? `${Math.round(r.fromShipKm * 1000)} m` : formatKm(r.fromShipKm));
       setText(stationRows.error, TRUST_TEXT[r.trust]);
-      setText(stationRows.measured, r.measured.toISOString().slice(0, 10));
+      setText(stationRows.measured, toIst(r.measured).slice(0, 10));
     },
     setMoons(on, text) {
       if (moonsButton) {
@@ -285,7 +288,7 @@ export function createBodyCard(root: HTMLElement, { onClose, onMissions, onMoons
       setText(craftRows.light, formatLightTime(r.fromEarthKm / LIGHT_KM_S));
       setText(craftRows.fromSun, formatKmWithin(r.fromSunKm, e));
       setText(craftRows.speed, formatSpeedWithin(r.speedKmS, r.error.speedKmS));
-      const day = r.fetched.toISOString().slice(0, 10);
+      const day = toIst(r.fetched).slice(0, 10);
       setText(craftRows.path, r.predicted ? `planned (data from ${day})` : `tracked (data from ${day})`);
       setText(craftRows.error, e < 1 ? "1 km" : formatKm(10 ** Math.ceil(Math.log10(e))));
     },
@@ -331,7 +334,7 @@ export function createBodyCard(root: HTMLElement, { onClose, onMissions, onMoons
       if (SWARM_PLANETS.includes(name)) moonsButton = action("Show all its moons", () => onMoons(name, moonsButton?.getAttribute("aria-pressed") !== "true"));
       moonsButton?.setAttribute("aria-pressed", "false");
       const missions = MISSIONS_OF[name];
-      if (missions) action(missions[1], () => onMissions(missions[0]));
+      if (missions && onMissions) action(missions[1], () => onMissions(missions[0]));
       note.textContent = LOOK_NOTES[name] ?? moonNote(name, body.parent ?? "its planet");
       source.textContent = BODY_SOURCE;
       root.hidden = false;

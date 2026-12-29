@@ -32,7 +32,7 @@ The visitor should feel they are in **a real place**: the planets are where they
 
 It is inspired by fly-through explorers such as Sojourner (sojourner.artificialisabel.com). It is **not** a copy: own code, own look, own copy, own name, own story. See "Originality" below.
 
-Milestones and their order live in [`docs/ROADMAP.md`](docs/ROADMAP.md) (M0 skeleton → M1 real sky → M2 looks good → M3 vehicles → M4 embed → M5 journey → M6 moons and missions → Later).
+Milestones and their order live in [`docs/ROADMAP.md`](docs/ROADMAP.md) (M0 skeleton → M1 real sky → M2 looks good → M3 vehicles → M4 embed → M5 journey → M6 moons and missions → M7 how big → Later).
 
 ---
 
@@ -141,7 +141,7 @@ src/
   sky/                # WHAT is where: bodies, radii, ephemeris (astronomy-engine), later stars, moons, spacecraft
                       # pure: no DOM, no three.js scene objects, no network
   flight/             # HOW the ship moves: free flight, and trips and circling (travel.ts)
-  render/             # three.js looks: sunlight and shadows, air, rings, stars, Milky Way, craft models
+  render/             # three.js looks: sunlight and shadows, air, rings, stars, Milky Way, craft models; cosmos.ts is "How big?", with its own renderer
   ui/                 # CSS and DOM panels: rail, journey, moments, missions, card, clock, sound
 public/data/          # static data written by scripts (stars, spacecraft); committed with its licence
 scripts/              # one-off Node scripts that fetch data into public/data/; never run in the browser
@@ -164,7 +164,7 @@ Dependency direction:
 - **Units in names.** `radiusKm`, `speedKmS`, `angleRad`, `simMs`, `distanceAu`. A bare `number` for a physical quantity in a public signature is a defect.
 - **Frames in names or doc comments.** Heliocentric J2000 ecliptic in km is the world frame. Scene axes are x = ecliptic x, y = ecliptic z (north up), z = −ecliptic y. Never pass a vector without saying which frame it is in.
 - **Floating origin.** Absolute positions stay in km as float64 on the CPU. Only ship-relative positions reach three.js. Never put absolute heliocentric km into a `Float32Array`, a buffer attribute or a uniform.
-- **Time is UTC** at every boundary (URL `?t=`, embed `setTime`, HUD). Calculations take time as an argument; nothing in `sky/` calls `new Date()`.
+- **Time is UTC** in the code and at every machine boundary (URL `?t=`, embed `setTime`). **Visitors see and enter Indian Standard Time**, labelled IST, always through the helpers in `src/ui/format.ts` (the user's choice, 2026-12-29). Calculations take time as an argument; nothing in `sky/` calls `new Date()`.
 - **True sizes and distances.** Radii come from NASA planetary fact sheets (cited). Do not inflate planets to make them findable; use labels and markers instead. If an exaggerated mode is ever added, it is opt-in and labelled.
 - **Game speed is not physics.** Speed scales with distance to the nearest surface, and the HUD says "game speed". Never imply the ship's motion is a real trajectory.
 - **Agree with Kaksha.** Same ephemeris library, same frame and time conventions, same solid-then-dashed convention for fetched spacecraft paths.
@@ -221,6 +221,7 @@ pnpm data:moon-elements      # fit the moons' orbits to those tracks (90 s, no r
 pnpm data:stations           # latest orbits of the ISS, Hubble and Tiangong from CelesTrak (3 requests); goes stale in days
 pnpm data:missions           # rebuild public/data/missions.json from NASA's catalogue, Wikipedia's lists, scripts/mission-list.ts and scripts/mission-purposes.ts (cached)
 pnpm data:moon-relief        # rebuild public/data/moon-relief.png from NASA's LOLA elevation map (downloads 33 MB once, cached in scripts/.cache/)
+pnpm data:cosmos             # rebuild public/data/cosmos/ for "How big?" (downloads 32 MB once, cached in scripts/.cache/)
 pnpm data:live-clouds [YYYY-MM-DD]  # TRIAL: one day of real clouds from NASA GIBS (1 request; gitignored output; view with ?clouds=live)
 pnpm data:live-sun [YYYY-MM-DDTHH:MM:SSZ]  # TRIAL: latest SDO picture of the Sun wrapped onto its map (2 requests; gitignored output; view with ?sun=live)
 ```

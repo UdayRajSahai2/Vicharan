@@ -1,3 +1,5 @@
+import { istToMs, toIst } from "./format";
+
 /** What the time controls drive: the explorer's clock. */
 export interface Clock {
   /** The time shown (UTC instant). */
@@ -25,19 +27,14 @@ export const MIN_UTC_MS = Date.UTC(1900, 0, 1);
 export const MAX_UTC_MS = Date.UTC(2100, 11, 31, 23, 59, 59);
 
 /**
- * Reads a datetime-local value ("YYYY-MM-DDTHH:MM" or with ":SS") as UTC, not local time.
+ * Reads a datetime-local value ("YYYY-MM-DDTHH:MM" or with ":SS") as Indian Standard Time, wherever the visitor is.
  * Returns null if it isn't one, or is outside MIN_UTC_MS..MAX_UTC_MS.
  */
-export function parseUtcInput(value: string): Date | null {
+export function parseIstInput(value: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value)) return null;
-  const ms = Date.parse(`${value.length === 16 ? `${value}:00` : value}Z`);
+  const ms = istToMs(value.length === 16 ? `${value}:00` : value);
   if (Number.isNaN(ms) || ms < MIN_UTC_MS || ms > MAX_UTC_MS) return null;
   return new Date(ms);
-}
-
-/** The datetime-local value for a UTC instant, to the second. */
-export function toUtcInput(t: Date): string {
-  return t.toISOString().slice(0, 19);
 }
 
 export interface TimeControls {
@@ -58,8 +55,8 @@ export function createTimeControls(root: HTMLElement, clock: Clock, announce: (t
   const now = root.querySelector<HTMLButtonElement>("[data-time=now]")!;
 
   for (const r of RATES) speed.add(new Option(r.label, String(r.rate)));
-  at.min = toUtcInput(new Date(MIN_UTC_MS));
-  at.max = toUtcInput(new Date(MAX_UTC_MS));
+  at.min = toIst(new Date(MIN_UTC_MS));
+  at.max = toIst(new Date(MAX_UTC_MS));
   const state = root.querySelector<HTMLElement>("[data-time=state]")!;
   let paused = false;
   const isLive = () => !paused && selectedRate() === 1 && Math.abs(clock.time().getTime() - Date.now()) < LIVE_WITHIN_MS;
@@ -81,15 +78,15 @@ export function createTimeControls(root: HTMLElement, clock: Clock, announce: (t
     announce(`Time running, ${speed.selectedOptions[0]?.text ?? ""}`);
   });
   at.addEventListener("change", () => {
-    const t = parseUtcInput(at.value);
+    const t = parseIstInput(at.value);
     if (!t) {
-      at.setCustomValidity("Enter a UTC date and time between 1900 and 2100");
+      at.setCustomValidity("Enter a date and time between 1900 and 2100, Indian Standard Time");
       at.reportValidity();
       return;
     }
     at.setCustomValidity("");
     clock.setTime(t);
-    announce(`Time set to ${toUtcInput(t).replace("T", " ")} UTC`);
+    announce(`Time set to ${toIst(t).replace("T", " ")} Indian Standard Time`);
   });
   now.addEventListener("click", () => {
     clock.setTime(new Date());
@@ -116,7 +113,7 @@ export function createTimeControls(root: HTMLElement, clock: Clock, announce: (t
         now.hidden = live;
       }
       if (document.activeElement === at) return;
-      const value = toUtcInput(clock.time());
+      const value = toIst(clock.time());
       if (at.value !== value) at.value = value;
     },
   };

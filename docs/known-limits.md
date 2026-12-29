@@ -99,7 +99,7 @@ What Vicharan simplifies, ignores or stylises. Keep this honest: every approxima
 
 ## Time
 
-- **Time controls** run the clock from real time to 11.6 days per second and set any UTC time from 1900 to 2100. The range is a choice: positions are checked against JPL Horizons only around 2026. At high speeds fast spinners strobe. At real speed the clock keeps up with the real one even if the tab was hidden; sped up, it pauses while the tab is hidden.
+- **Time controls** run the clock from real time to 11.6 days per second and set any time from 1900 to 2100. Times are shown and entered in Indian Standard Time, UTC + 5:30 for every date, though India kept other times before 1945. Launch dates in Missions stay as NASA and Wikipedia list them, in UTC. The range is a choice: positions are checked against JPL Horizons only around 2026. At high speeds fast spinners strobe. At real speed the clock keeps up with the real one even if the tab was hidden; sped up, it pauses while the tab is hidden.
 - **Moments.** The next total solar and lunar eclipses, equinox or solstice, and pass of Io's shadow are searched for from the time shown, with astronomy-engine. Eclipse times match NASA's catalogue within 60 seconds and the place of greatest eclipse within 1° (tests). The time given for Io's shadow is for someone at Jupiter: seen from Earth it is later by the light time, 35 to 52 minutes.
 - The HUD notes on live clouds and the live Sun ("not from the time shown") follow the time shown as it changes.
 
@@ -149,6 +149,20 @@ What Vicharan simplifies, ignores or stylises. Keep this honest: every approxima
 ## Sound
 
 - **Space has no sound.** The optional hum is each world's real orbital period (for the Sun, its five-minute surface pulse) raised by whole octaves, 15 to 40 of them, until it can be heard. The note is real in that sense; the timbre, loudness and slow swell are chosen.
+
+## How big?
+
+- **The Milky Way from outside is a drawing.** Nobody has seen it from there. The arms follow Reid et al. 2019 where they were measured; beyond that, mostly on the far side, they are carried on at a 10° pitch. The bar and disc have measured sizes. The clumps, dust lanes, grains and colours are drawn from what other spirals look like.
+- **Andromeda and Triangulum** are plain discs of light at their measured place, size and tilt, without their real detail. The other small galaxies are dots.
+- **Brightness is turned up as the view widens.** Stars and galaxies would otherwise be too faint to see. Dots are also dimmed where they crowd together. The colours of the surveys (gold, orange, blue) and of the oldest light are chosen to tell things apart; star colours are deepened as in the main view.
+- **The dots are a share of the surveys.** All of the 2MASS Redshift Survey, 1 in 10 of the nearer SDSS galaxies, 1 in 40 of the farther ones and 1 in 18 of the quasars, picked at random. Dark wedges are where the surveys didn't look, and distant galaxies thin out because only the brightest were measured.
+- **Distances of galaxies come from their redshift** in a flat universe with Planck 2018 values, corrected for the Sun's motion. A galaxy's own motion isn't removed, so clusters look stretched along our line of sight, and the nearest are the most out: Virgo is drawn about 22 megaparsecs away and really is 16.5. Everything is placed at its distance today, though we see it as it was.
+- **Stars** are those in the HYG catalogue within 600 parsecs, or bright. The catalogue thins out with distance, so the round shape of the cloud is the reach of the measurements, not of the stars.
+- **The ground** is made of photographs from different years, seasons and cameras. Their colours are evened out, edges blended, and small shadowed holes in the Landsat picture filled with the colour around them. It is flat: no relief.
+- **Earth is lit** as on the last mid-afternoon at the canyon, so its start is in daylight; the Moon and planets are placed for that same moment, and the page gives it. Clouds are a fixed picture.
+- **Dots for worlds and the Sun are not to scale**; their places are. Orbit lines are one trip around from that moment.
+- **The oldest light** is WMAP's nine-year map, contrast raised. Our view of it from outside is only a way to show it: it surrounds us, and every place in the universe has its own such sphere. Beyond it nothing is drawn, because nothing is known.
+- **"From side to side"** is the width of the view at the distance of what is being looked at.
 
 ## The journey
 

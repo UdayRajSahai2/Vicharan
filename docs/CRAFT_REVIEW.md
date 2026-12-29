@@ -29,7 +29,7 @@ Read [`../AGENTS.md`](../AGENTS.md) and [`ROADMAP.md`](ROADMAP.md).
 ## Product craft
 
 - [ ] Fits the current milestone, or the gap was called out
-- [ ] The simulated time (UTC) is always visible; when it is not "now", that is obvious
+- [ ] The simulated time (IST, labelled) is always visible; when it is not "now", that is obvious
 - [ ] Every number shows its unit; game speed is labelled as game speed
 - [ ] Stylised things are labelled (colours before textures, Sun glow, atmosphere rims, sound)
 - [ ] Facts about bodies cite a source; no invented trivia

@@ -59,6 +59,34 @@ export function formatWait(ms: number): string {
   return days < 730 ? `in ${Math.round(days)} days` : `in ${(days / 365.25).toFixed(1)} years`;
 }
 
+/** Indian Standard Time is UTC + 5:30, with no summer time. Used for every date, though India kept other times before 1945. */
+const IST_OFFSET_MS = 5.5 * 3_600_000;
+
+/** An instant as Indian Standard Time, "YYYY-MM-DDTHH:MM:SS". */
+export function toIst(t: Date): string {
+  return new Date(t.getTime() + IST_OFFSET_MS).toISOString().slice(0, 19);
+}
+
+/** The instant of a toIst text; NaN if it isn't one. */
+export function istToMs(text: string): number {
+  return Date.parse(`${text}Z`) - IST_OFFSET_MS;
+}
+
+/** "2026-12-29 04:20 IST" */
+export function formatIst(t: Date): string {
+  return `${toIst(t).slice(0, 16).replace("T", " ")} IST`;
+}
+
+/** The day in India, "29 December 2026". */
+export function formatIstDay(t: Date): string {
+  return new Date(t.getTime() + IST_OFFSET_MS).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/** The time of day in India, "04:20 IST". */
+export function formatIstTime(t: Date): string {
+  return `${toIst(t).slice(11, 16)} IST`;
+}
+
 /** Three significant figures at most, with thousands separators. */
 function round(v: number): string {
   return Number(v.toPrecision(3)).toLocaleString("en");

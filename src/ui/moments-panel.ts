@@ -1,6 +1,6 @@
 import type { TravelOptions } from "../explorer";
 import { type Moment, upcomingMoments } from "../sky/moments";
-import { formatWait } from "./format";
+import { formatIstDay, formatIstTime, formatWait } from "./format";
 
 const MINUTE_MS = 60_000;
 
@@ -61,8 +61,7 @@ export function createMomentsPanel(panel: HTMLDetailsElement, list: HTMLElement,
         title.textContent = moment.title;
         const when = document.createElement("span");
         when.className = "when";
-        const date = moment.peak.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-        when.textContent = `${date}, ${moment.peak.toISOString().slice(11, 16)} UTC, ${formatWait(moment.peak.getTime() - from.getTime())}`;
+        when.textContent = `${formatIstDay(moment.peak)}, ${formatIstTime(moment.peak)}, ${formatWait(moment.peak.getTime() - from.getTime())}`;
         const text = document.createElement("p");
         text.textContent = staging.text;
         const watch = document.createElement("button");

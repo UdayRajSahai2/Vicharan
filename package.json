@@ -22,6 +22,7 @@
     "data:spacecraft": "node scripts/fetch-spacecraft.ts",
     "data:planet-textures": "node scripts/fetch-planet-textures.ts",
     "data:moon-maps": "node scripts/fetch-moon-maps.ts",
+    "data:cosmos": "node scripts/make-cosmos.ts",
     "data:moon-relief": "node scripts/make-moon-relief.ts",
     "data:moon-tracks": "node scripts/fetch-moon-tracks.ts",
     "data:moon-elements": "node scripts/make-moon-elements.ts",
