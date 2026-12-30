@@ -50,13 +50,31 @@ export function formatLightTime(seconds: number): string {
   return `${Math.floor(totalMin / 60)} h ${totalMin % 60} min`;
 }
 
-/** How long until something, for a list of coming events: "in 3 hours", "in 81 days", "in 2.0 years". */
+/** How long until something, or since: "in 3 hours", "in 81 days", "2.0 years ago". */
 export function formatWait(ms: number): string {
+  if (Math.abs(ms) < 3_600_000) return ms < 0 ? "within the last hour" : "within the hour";
+  return ms < 0 ? `${formatSpan(-ms)} ago` : `in ${formatSpan(ms)}`;
+}
+
+/** A length of time to one unit: "40 minutes", "3 hours", "81 days", "2.0 years". */
+export function formatSpan(ms: number): string {
+  const minutes = Math.round(ms / 60_000);
+  if (minutes < 90) return minutes === 1 ? "1 minute" : `${minutes} minutes`;
   const hours = ms / 3_600_000;
-  if (hours < 1) return "within the hour";
-  if (hours < 48) return `in ${Math.round(hours)} hours`;
+  if (hours < 48) return `${Math.round(hours)} hours`;
   const days = hours / 24;
-  return days < 730 ? `in ${Math.round(days)} days` : `in ${(days / 365.25).toFixed(1)} years`;
+  return days < 730 ? `${Math.round(days)} days` : `${(days / 365.25).toFixed(1)} years`;
+}
+
+/** How long something lasts, to the minute: "25 minutes", "3 h 29 min". */
+export function formatLasting(ms: number): string {
+  const minutes = Math.round(ms / 60_000);
+  return minutes < 60 ? formatSpan(ms) : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+/** "12.3° N, 45.6° W", with `decimals` places. */
+export function formatPlace(latDeg: number, lonDeg: number, decimals = 1): string {
+  return `${Math.abs(latDeg).toFixed(decimals)}° ${latDeg < 0 ? "S" : "N"}, ${Math.abs(lonDeg).toFixed(decimals)}° ${lonDeg < 0 ? "W" : "E"}`;
 }
 
 /** Indian Standard Time is UTC + 5:30, with no summer time. Used for every date, though India kept other times before 1945. */
@@ -80,6 +98,16 @@ export function formatIst(t: Date): string {
 /** The day in India, "29 December 2026". */
 export function formatIstDay(t: Date): string {
   return new Date(t.getTime() + IST_OFFSET_MS).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/** The month in India, "December 2026". */
+export function formatIstMonth(t: Date): string {
+  return new Date(t.getTime() + IST_OFFSET_MS).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/** When the day in India that `t` falls on began. */
+export function istDayStart(t: Date): Date {
+  return new Date(Math.floor((t.getTime() + IST_OFFSET_MS) / 86_400_000) * 86_400_000 - IST_OFFSET_MS);
 }
 
 /** The time of day in India, "04:20 IST". */

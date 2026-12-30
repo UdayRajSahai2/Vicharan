@@ -99,7 +99,10 @@ const STOPS: readonly Stop[] = [
 export interface Journey {
   readonly active: boolean;
   start(): void;
+  /** The visitor is done with it: `onEnd` runs. */
   leave(): void;
+  /** Ends it without `onEnd`, because something else has the screen now. */
+  stop(): void;
 }
 
 /**
@@ -143,10 +146,14 @@ export function createJourney(
     announce(`${stop.title}. ${stop.text} ${live.textContent}`);
   }
 
-  function end(finished: boolean) {
-    if (index === -1) return;
+  function stop() {
     index = -1;
     root.hidden = true;
+  }
+
+  function end(finished: boolean) {
+    if (index === -1) return;
+    stop();
     onEnd(finished);
   }
 
@@ -169,5 +176,6 @@ export function createJourney(
     leave() {
       end(false);
     },
+    stop,
   };
 }

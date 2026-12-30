@@ -242,6 +242,8 @@ ${inside ? SUM_INSIDE : SUM_OUTSIDE}
 export interface EarthSky {
   /** Call every frame with Earth's ship-relative position (km, scene axes) and the Sun's. */
   update(earth: THREE.Vector3, sun: THREE.Vector3, viewMatrix: THREE.Matrix4): void;
+  /** Leaves the air out of this frame; call after `update`. */
+  hide(): void;
   dispose(): void;
 }
 
@@ -274,6 +276,9 @@ export function createEarthSky(scene: THREE.Scene, geometry: THREE.BufferGeometr
   const inside = createShell(fragmentShader(radiusKm, sunIntensity, true), { depthTest: false, side: THREE.BackSide });
   const shells = [outside, inside];
   return {
+    hide() {
+      for (const shell of shells) shell.visible = false;
+    },
     update(earth, sun, viewMatrix) {
       const shown = earth.length() < shellKm ? inside : outside;
       for (const shell of shells) shell.visible = shell === shown;

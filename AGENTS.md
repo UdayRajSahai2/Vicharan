@@ -32,7 +32,7 @@ The visitor should feel they are in **a real place**: the planets are where they
 
 It is inspired by fly-through explorers such as Sojourner (sojourner.artificialisabel.com). It is **not** a copy: own code, own look, own copy, own name, own story. See "Originality" below.
 
-Milestones and their order live in [`docs/ROADMAP.md`](docs/ROADMAP.md) (M0 skeleton → M1 real sky → M2 looks good → M3 vehicles → M4 embed → M5 journey → M6 moons and missions → M7 how big → Later).
+Milestones and their order live in [`docs/ROADMAP.md`](docs/ROADMAP.md) (M0 skeleton → M1 real sky → M2 looks good → M3 vehicles → M4 embed → M5 journey → M6 moons and missions → M7 how big → M8 events → Later).
 
 ---
 
@@ -142,7 +142,7 @@ src/
                       # pure: no DOM, no three.js scene objects, no network
   flight/             # HOW the ship moves: free flight, and trips and circling (travel.ts)
   render/             # three.js looks: sunlight and shadows, air, rings, stars, Milky Way, craft models; cosmos.ts is "How big?", with its own renderer
-  ui/                 # CSS and DOM panels: rail, journey, moments, missions, card, clock, sound
+  ui/                 # CSS and DOM panels: rail, journey, events, missions, card, clock, sound
 public/data/          # static data written by scripts (stars, spacecraft); committed with its licence
 scripts/              # one-off Node scripts that fetch data into public/data/; never run in the browser
 docs/                 # agent role guides, roadmap, embedding, known limits, data sources

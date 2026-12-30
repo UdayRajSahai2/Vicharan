@@ -10,13 +10,12 @@ import * as THREE from "three";
 const GLOW_RADII = 5;
 /** Far from the Sun the glow never looks smaller than this (angular radius), so it marks the Sun. */
 const MIN_GLOW_ANGLE_RAD = (7 * Math.PI) / 180;
-const TAN_MIN_GLOW = Math.tan(MIN_GLOW_ANGLE_RAD);
 /** Glow colour: warm white (sRGB). The Sun is white in space; the warmth is stylised. */
 const GLOW_COLOR = 0xffdca8;
 
 export interface SunGlow {
-  /** Places and sizes the glow; `sunScene` is the Sun's ship-relative position (scene units, km). */
-  update(sunScene: THREE.Vector3, sunRadiusKm: number): void;
+  /** Places and sizes the glow; `sunScene` is the Sun's ship-relative position (scene units, km), `magnify` how many times a telescope enlarges the view. */
+  update(sunScene: THREE.Vector3, sunRadiusKm: number, magnify: number): void;
   dispose(): void;
 }
 
@@ -64,9 +63,9 @@ export function createSunGlow(scene: THREE.Scene): SunGlow {
   const sprite = new THREE.Sprite(material);
   scene.add(sprite);
   return {
-    update(sunScene, sunRadiusKm) {
+    update(sunScene, sunRadiusKm, magnify) {
       sprite.position.copy(sunScene);
-      const radiusKm = Math.max(GLOW_RADII * sunRadiusKm, sunScene.length() * TAN_MIN_GLOW);
+      const radiusKm = Math.max(GLOW_RADII * sunRadiusKm, sunScene.length() * Math.tan(MIN_GLOW_ANGLE_RAD / magnify));
       sprite.scale.setScalar(2 * radiusKm);
     },
     dispose() {

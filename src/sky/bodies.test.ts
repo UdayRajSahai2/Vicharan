@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import horizons from "./__fixtures__/horizons-vectors.json";
-import { BODIES, helioPositionsKm, surfaceRadiusKm } from "./bodies";
+import { BODIES, helioPositionsKm, seenFromEarthKm, surfaceRadiusKm } from "./bodies";
 import type { Vec3Km } from "./frames";
 
 /**
@@ -74,5 +74,43 @@ describe("BODIES", () => {
 
   it("the Sun is first (the explorer lights the scene from index 0)", () => {
     expect(BODIES[0]!.name).toBe("Sun");
+  });
+});
+
+/**
+ * Reference: astronomy-engine's own transit search, checked against NASA's catalogue, and the pairing of Venus and Jupiter worked out
+ * from JPL Horizons' apparent places (events.test.ts). Tolerance, stated before running: 0.002°, as there.
+ */
+describe("seenFromEarthKm", () => {
+  const seen = (iso: string) => {
+    const pos: Vec3Km[] = BODIES.map(() => [0, 0, 0]);
+    const lightMs = new Float64Array(BODIES.length);
+    const date = new Date(iso);
+    helioPositionsKm(date, pos);
+    seenFromEarthKm(date, pos, lightMs);
+    const at = (name: string) => BODIES.findIndex((b) => b.name === name);
+    const from = pos[at("Earth")]!;
+    const dir = (name: string) => pos[at(name)]!.map((x, k) => x - from[k]!) as Vec3Km;
+    const apartDeg = (a: string, b: string) => {
+      const [u, v] = [dir(a), dir(b)];
+      const cross = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
+      return (Math.atan2(cross, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) * 180) / Math.PI;
+    };
+    return { apartDeg, lightS: (name: string) => lightMs[at(name)]! / 1000, pos, at };
+  };
+  it("puts Venus on the Sun in June 2012, 554 arcseconds from its centre", () => {
+    expect(Math.abs(seen("2012-06-06T01:29:36Z").apartDeg("Venus", "Sun") - 554.4 / 3600)).toBeLessThan(0.002);
+  });
+  it("puts Venus 0.612° from Jupiter on 10 November 2028", () => {
+    expect(Math.abs(seen("2028-11-10T00:53:00Z").apartDeg("Venus", "Jupiter") - 0.612)).toBeLessThan(0.002);
+  });
+  it("gives sunlight 8.2 to 8.5 minutes, and a moon the light time of its planet", () => {
+    const s = seen("2027-01-08T00:00:00Z");
+    expect(s.lightS("Sun")).toBeGreaterThan(490);
+    expect(s.lightS("Sun")).toBeLessThan(508);
+    expect(s.lightS("Io")).toBe(s.lightS("Jupiter"));
+    const gap = Math.hypot(...s.pos[s.at("Io")]!.map((x, k) => x - s.pos[s.at("Jupiter")]![k]!));
+    expect(gap).toBeGreaterThan(419_000);
+    expect(gap).toBeLessThan(425_000);
   });
 });

@@ -40,8 +40,10 @@ export function parseIstInput(value: string): Date | null {
 export interface TimeControls {
   /** Call every frame: keeps the date box in step with the clock unless the visitor is editing it. */
   update(): void;
-  /** Sets the clock and its speed together, as if chosen here (used by Moments and the way home). `rate`: one of RATES. */
+  /** Sets the clock and its speed together, as if chosen here (used by Events and the way home). `rate`: one of RATES. */
   run(t: Date, rate: number): void;
+  /** Stops the clock, as if Pause had been pressed. */
+  pause(): void;
 }
 
 /** The clock counts as "now" while it is within this of the real time and running at real speed. */
@@ -102,6 +104,10 @@ export function createTimeControls(root: HTMLElement, clock: Clock, announce: (t
       clock.setTime(t);
       speed.value = String(rate);
       paused = false;
+      apply();
+    },
+    pause() {
+      paused = true;
       apply();
     },
     update() {

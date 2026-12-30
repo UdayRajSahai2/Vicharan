@@ -13,6 +13,7 @@ export function createSunPicture(
   texture: THREE.Texture,
   geometry: THREE.BufferGeometry,
   sunRadiusKm: number,
+  magnify: { value: number },
 ): THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> {
   texture.colorSpace = THREE.SRGBColorSpace;
   const material = new THREE.MeshBasicMaterial({
@@ -20,7 +21,7 @@ export function createSunPicture(
     transparent: true,
     depthWrite: false,
   });
-  applySunSurface(material, sunRadiusKm, false); // the same tint and edge darkening as the fixed map, so they blend
+  applySunSurface(material, sunRadiusKm, false, magnify); // the same tint and edge darkening as the fixed map, so they blend
   const mesh = new THREE.Mesh(geometry, material);
   mesh.scale.setScalar(SHELL_SCALE);
   return mesh;

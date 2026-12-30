@@ -5,6 +5,8 @@ import { classSwatchCss } from "./render/stars";
 import { BODIES } from "./sky/bodies";
 import { BODY_MAP_FILES } from "./sky/body-maps";
 import { type ConstellationData, isConstellationData } from "./sky/constellations";
+import { createEventBook } from "./sky/event-book";
+import { EVENT_FINDERS } from "./sky/events";
 import { isMissionData } from "./sky/missions-data";
 import { isOuterMoonData, type OuterMoonData } from "./sky/outer-moons-data";
 import {
@@ -19,12 +21,14 @@ import { toSceneTracks } from "./sky/spacecraft";
 import { isSpacecraftData } from "./sky/spacecraft-data";
 import { isStationData, type StationTrust, toStations } from "./sky/stations";
 import { createBodyCard } from "./ui/body-card";
+import { createDayNotice } from "./ui/day-notice";
 import { createDistanceList, type DistanceEntry } from "./ui/distance-list";
+import { createEventWatch, magnifiedText } from "./ui/event-watch";
+import { createEventsPanel } from "./ui/events-panel";
 import { formatIst, formatIstDay, formatIstTime, formatKm as fmtKm, toIst } from "./ui/format";
 import { createHowBig } from "./ui/how-big";
 import { createJourney } from "./ui/journey";
 import { createMissionsPanel } from "./ui/missions-panel";
-import { createMomentsPanel } from "./ui/moments-panel";
 import { createRail } from "./ui/rail";
 import { createSound } from "./ui/sound";
 import { showTextOnly } from "./ui/text-only";
@@ -57,10 +61,11 @@ const announcer = byId("announce");
 const legend = byId("star-legend");
 const intro = byId("intro");
 const distances = byId<HTMLDetailsElement>("distances");
-const moments = byId<HTMLDetailsElement>("moments");
 const missionsPanel = byId<HTMLDetailsElement>("missions");
 const menuButton = byId<HTMLButtonElement>("menu");
-/** Phones: the tools wait behind the menu button, and each panel covers the view. */
+const journeyButton = byId<HTMLButtonElement>("start-journey");
+const howBigButton = byId<HTMLButtonElement>("start-how-big");
+/** Phones: an open tool covers the view. */
 const narrowView = window.matchMedia("(max-width: 760px), (max-height: 520px)");
 
 /** A ?t= time inside the range the clock accepts, or null. */
@@ -112,8 +117,7 @@ const card = createBodyCard(cardRoot, {
   onMissions: embedded
     ? null
     : (place) => {
-        // On a phone the panel is inside the menu, so it only shows while the menu is open.
-        setMenu(narrowView.matches);
+        setMenu(true); // the panel is inside it
         missionsFromCard = true;
         missions.open(place);
         missionsPanel.querySelector("summary")?.focus();
@@ -198,11 +202,15 @@ function onFrame(s: FrameState) {
     (flying
       ? `${fmtSpeed(s.speedKmS)} km/s (game speed)\n${fmtKm(s.nearest.surfaceKm)} above ${s.nearest.name}${s.atSurface ? ", as low as the ship goes" : ""}\n`
       : "") +
+    // An event's card says this itself.
+    (s.lookingFromEarth && !card.shownEvent ? `${magnifiedText(s.magnified)}\n` : "") +
     liveText(cloudsLine, s.time.getTime()) +
     liveText(sunLine, s.time.getTime()) +
     [...failures.values()].join("\n");
   if (hud.textContent !== text) hud.textContent = text;
   timeControls.update();
+  events.update(s);
+  if (!embedded && !scene) nameDay(s.time, s.nearest.name);
   const nowMs = performance.now();
   if (distances.open && !embedded && nowMs - distancesAtMs >= DISTANCES_EVERY_MS) {
     distancesAtMs = nowMs;
@@ -257,8 +265,14 @@ const journey = createJourney(
   },
 );
 
+/** Gives the screen to `next`; whatever had it ends here, whichever way the visitor left it. */
 function setScene(next: typeof scene) {
   scene = next;
+  if (next !== "journey") journey.stop();
+  if (next !== "how-big") howBig.stop();
+  explorer.setPaused(next === "how-big");
+  journeyButton.setAttribute("aria-current", String(next === "journey"));
+  howBigButton.setAttribute("aria-current", String(next === "how-big"));
   if (next) document.body.dataset.scene = next;
   else delete document.body.dataset.scene;
   intro.hidden = next !== "intro";
@@ -269,7 +283,7 @@ function setScene(next: typeof scene) {
 }
 
 /** The parts of the page that names in the scene must not run under. */
-const COVERING = "#home, #menu, #tools, #body-card, #zoom, #time-controls, #rail-moons, .rail-scroll";
+const COVERING = "#home, #menu, [data-embed=true] #tools, #body-card, #zoom, #day-notice button, #time-controls, #rail-moons, .rail-scroll";
 
 /** Moves the scene aside so the words don't cover what they are about: right of them, or above on a tall screen. */
 function frameScene() {
@@ -305,6 +319,7 @@ window.addEventListener("resize", frameScene);
 
 function startJourney() {
   closePanels();
+  if (journey.active) return menuButton.focus(); // already on: only the menu closes
   if (card.open) closeCard();
   setScene("journey");
   journey.start();
@@ -318,20 +333,19 @@ const howBig = createHowBig({
   dataUrl: `${import.meta.env.BASE_URL}data/`,
   announce,
   onEnd() {
-    explorer.setPaused(false);
     if (introUnderneath) showIntro();
     else setScene(null); // back to the same place, with its card if it was open
     root.focus();
   },
 });
-byId("start-how-big").addEventListener("click", () => {
+howBigButton.addEventListener("click", () => {
   closePanels();
+  if (howBig.active) return menuButton.focus();
   introUnderneath = scene === "intro";
   setScene("how-big");
-  explorer.setPaused(true);
   howBig.start();
 });
-byId("start-journey").addEventListener("click", startJourney);
+journeyButton.addEventListener("click", startJourney);
 byId("intro-journey").addEventListener("click", startJourney);
 byId("intro-free").addEventListener("click", () => {
   openBody("Earth");
@@ -364,8 +378,6 @@ if (withIntro) {
 /** The name and logo: back to the opening, over Earth as it is now. */
 function goHome() {
   closePanels();
-  if (journey.active) journey.leave();
-  howBig.leave();
   closeCard();
   timeControls.run(new Date(), 1);
   explorer.flyTo("Earth", introView());
@@ -388,6 +400,7 @@ function openPlace(name: string) {
 }
 
 function clearSelection() {
+  events.stop();
   explorer.showMoons(null, []);
   explorer.selectStar(null);
   explorer.selectSpacecraft(null);
@@ -468,6 +481,7 @@ async function showMoons(planet: string, on: boolean) {
 function openStar(star: NamedStar, turnToFace: boolean) {
   if (!starCatalogue) return;
   if (scene) setScene(null);
+  events.stop();
   explorer.selectSpacecraft(null);
   explorer.selectStar(star, turnToFace);
   starJump.value = star.name;
@@ -485,13 +499,34 @@ function closeCard() {
   root.focus();
 }
 
-createMomentsPanel(moments, byId("moment-list"), () => explorer.time(), ({ moment, start, rate, travel }) => {
-  closeAfterChoice();
-  timeControls.run(start, rate);
-  // The event is the thing to look at, so no card: clicking the world opens it.
-  if (card.open) closeCard();
-  visitBody(moment.body, travel);
-  announce(`${moment.title}: the clock is set and running.`);
+// --- Events in the sky ---------------------------------------------------------------
+const events = createEventWatch({
+  explorer,
+  clock: timeControls,
+  card,
+  announce,
+  fit: cardFit,
+  onStart() {
+    closeAfterChoice();
+    if (scene) setScene(null);
+    clearSelection();
+  },
+  onGo(place) {
+    frameScene();
+    rail.setCurrent(place);
+    sound.setPlace(place);
+  },
+});
+const eventBook = createEventBook(EVENT_FINDERS, new Date(MIN_UTC_MS));
+createEventsPanel({ panel: byId<HTMLDetailsElement>("events"), book: eventBook, now: () => explorer.time(), onWatch: (e) => events.watch(e) });
+/** Names what happens in the sky on the day shown; called every frame. */
+const nameDay = createDayNotice({
+  root: byId("day-notice"),
+  book: eventBook,
+  watched: () => events.event,
+  onWatch: (e) => events.watch(e),
+  onResize: frameScene,
+  announce,
 });
 
 // --- Tools -------------------------------------------------------------------------
@@ -509,7 +544,7 @@ function closePanels() {
 /** A choice in a panel changes the view, so the panel gets out of its way. */
 function closeAfterChoice() {
   setMenu(false);
-  // Focus goes to the view: on a phone the panel's own button is now hidden.
+  // Focus goes to the view: the panel's own button is now hidden.
   const panel = openPanel();
   if (panel) panel.open = false;
   root.focus();
@@ -520,29 +555,66 @@ let missionsFromCard = false;
 missionsPanel.querySelector("summary")?.addEventListener("click", () => {
   if (!missionsFromCard || !missionsPanel.open) return;
   setMenu(false);
-  if (narrowView.matches) root.focus();
+  root.focus();
 });
 
-/** Phones: the tools wait behind one button. */
+const menuIsOpen = () => document.body.dataset.menu === "true";
+
 function setMenu(open: boolean) {
   if (!open) missionsFromCard = false;
   menuButton.setAttribute("aria-expanded", String(open));
   document.body.dataset.menu = String(open);
 }
 menuButton.addEventListener("click", () => {
-  const open = menuButton.getAttribute("aria-expanded") !== "true";
-  if (!open) closePanels();
+  const open = !menuIsOpen();
+  closePanels();
   setMenu(open);
 });
+
+const menuItems = [...tools.querySelectorAll<HTMLElement>(":scope > button, summary")];
+// Arrow keys, Home and End move along the menu, as Tab does; Down on its button goes into it.
+menuButton.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowDown") return;
+  e.preventDefault();
+  if (!menuIsOpen()) menuButton.click();
+  if (!openPanel()) menuItems[0]?.focus();
+});
+tools.addEventListener("keydown", (e) => {
+  const at = menuItems.findIndex((item) => item === e.target);
+  if (at === -1 || !menuIsOpen() || openPanel()) return;
+  const last = menuItems.length - 1;
+  const to = { ArrowDown: at === last ? 0 : at + 1, ArrowUp: at === 0 ? last : at - 1, Home: 0, End: last }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  menuItems[to]?.focus();
+});
+// Tabbing on past the menu closes it. An open tool stays, so it can be read while flying.
+tools.addEventListener("focusout", (e) => {
+  const next = e.relatedTarget;
+  if (!(next instanceof Node) || tools.contains(next) || next === menuButton) return;
+  if (!openPanel()) setMenu(false);
+});
+
+tools.addEventListener(
+  "toggle",
+  (e) => {
+    if (!(e.target instanceof HTMLDetailsElement) || !e.target.open) return;
+    if (!howBig.active) return;
+    howBig.pause(); // nothing goes by unseen behind the panel
+    // The frame loop, which keeps the list fresh, is asleep.
+    if (e.target === distances) refreshDistances(explorer.time());
+  },
+  true, // toggle doesn't bubble
+);
 
 // Escape closes one thing at a time, from anywhere: the open panel, else the journey or opening, else the card.
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (openPanel()) {
-    const menuOpen = document.body.dataset.menu === "true";
+    const menuOpen = menuIsOpen();
     closePanels();
     if (menuOpen) menuButton.focus();
-  } else if (document.body.dataset.menu === "true") {
+  } else if (menuIsOpen()) {
     setMenu(false);
     menuButton.focus();
   } else if (howBig.active) howBig.leave();
@@ -593,7 +665,10 @@ starJump.addEventListener("change", () => {
   else closeCard();
   if (narrowView.matches || !starByKeyboard) closeAfterChoice();
 });
-showGuides.addEventListener("change", () => explorer.showGuides(scene === null && showGuides.checked));
+showGuides.addEventListener("change", () => {
+  if (scene) setScene(null); // names and orbits are only drawn while exploring
+  explorer.showGuides(showGuides.checked);
+});
 root.focus();
 
 // Stars and the rest load after the first frame; the planets don't wait for them. Surface maps
@@ -699,6 +774,7 @@ async function loadConstellations() {
 }
 
 showConstellations.addEventListener("change", () => {
+  if (scene) setScene(null);
   explorer.showConstellations(showConstellations.checked);
 });
 

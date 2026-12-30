@@ -25,14 +25,51 @@
     <header id="top">
       <h1>
         <a id="home" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#e9edf2" d="M5.78 9.15L9.66 17.67L13.04 24.92L16 31.07L18.6 36.26L20.89 40.61L22.92 44.22L24.73 47.16L26.36 49.49L27.81 51.26L29.09 52.5L30.17 53.23L30.97 53.49L31.5 53.45L31.94 53.23L32.53 52.77L33.34 51.92L34.35 50.59L35.55 48.75L36.94 46.36L38.55 43.37L40.39 39.72L42.53 35.33L44.99 30.11L47.85 23.94L51.17 16.68L55.03 8.16A3.25 3.25 0 0 1 60.96 10.84L57.07 19.37L53.67 26.65L50.7 32.84L48.08 38.08L45.75 42.5L43.67 46.2L41.78 49.28L40.03 51.8L38.39 53.83L36.78 55.43L35.13 56.62L33.36 57.37L31.5 57.55L29.73 57.11L28.18 56.17L26.79 54.85L25.45 53.16L24.06 51.06L22.55 48.48L20.87 45.35L18.97 41.61L16.8 37.15L14.31 31.88L11.43 25.67L8.1 18.38L4.23 9.85A0.85 0.85 0 0 1 5.78 9.15Z"/><circle cx="31.5" cy="41.5" r="5" fill="#f5c877"/></svg>
-        Vicharan <span lang="hi">विचरण</span></a>
+        Vicharan</a>
       </h1>
       <button type="button" id="menu" aria-expanded="false" aria-controls="tools">Menu</button>
-      <nav id="tools" aria-label="Tools">
-        <button type="button" id="start-journey">Journey</button>
-        <button type="button" id="start-how-big">How big?</button>
+      <nav id="tools" aria-label="Menu">
+        <button type="button" id="start-journey">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5c7.5 0 1.5-9 7-11.5 1.6-.7 3-.8 4.4-.8M5 21a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2M18.5 9.7a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2"/></svg>
+          <span class="tool-name">Journey</span>
+          <span class="tool-note">A guided trip in nine stops</span>
+        </button>
+        <button type="button" id="start-how-big">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4H20v6.5M20 4l-6.5 6.5M10.5 20H4v-6.5M4 20l6.5-6.5"/></svg>
+          <span class="tool-name">How big?</span>
+          <span class="tool-note">From a clifftop to the edge of sight</span>
+        </button>
+        <details id="events" name="tool">
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3.5v4m8-4v4M14.5 17.5a3 3 0 0 1-1.5-5.2 3 3 0 1 0 1.5 5.2"/></svg>
+            <span class="tool-name">Events</span>
+            <span class="tool-note">Eclipses and more, past and future</span>
+          </summary>
+          <div class="panel">
+            <h2>Events in the sky</h2>
+            <p>Past and future, worked out from how everything moves. Watching one moves the clock to it.</p>
+            <h3 data-events="day-title"></h3>
+            <ul data-events="day"></ul>
+            <p data-events="day-status"></p>
+            <div class="event-filters">
+              <label class="field">Show <select data-events="topic"></select></label>
+              <fieldset>
+                <legend class="visually-hidden">Before or after the time shown</legend>
+                <label><input type="radio" name="event-side" value="next" checked /><span>Coming up</span></label>
+                <label><input type="radio" name="event-side" value="past" /><span>Already happened</span></label>
+              </fieldset>
+            </div>
+            <ul data-events="list"></ul>
+            <p data-events="status" role="status"></p>
+            <button type="button" data-events="more" hidden>Show more</button>
+          </div>
+        </details>
         <details id="missions" name="tool">
-          <summary>Missions</summary>
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2.2 4 5.2 4 8.2V16H8v-4.8C8 8.2 9 5.2 12 3M8 12l-3 3.5V19l3-1.5M16 12l3 3.5V19l-3-1.5M12 8.7v.1M10.5 19v2m3-2v2"/></svg>
+            <span class="tool-name">Missions</span>
+            <span class="tool-note">Probes, crewed flights, telescopes</span>
+          </summary>
           <div class="panel">
             <h2>Where we have been, and where we are going</h2>
             <p data-missions="intro"></p>
@@ -44,16 +81,12 @@
             <div data-missions="list"></div>
           </div>
         </details>
-        <details id="moments" name="tool">
-          <summary>Moments</summary>
-          <div class="panel">
-            <h2>What happens next</h2>
-            <p>Real events, worked out from where everything is going. Watching one moves the clock to it.</p>
-            <ul id="moment-list"></ul>
-          </div>
-        </details>
         <details id="distances" name="tool">
-          <summary>Distances</summary>
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h18v7H3zM7 8.5v3m3.3-3v4.2m3.4-4.2v3m3.3-3v4.2"/></svg>
+            <span class="tool-name">Distances</span>
+            <span class="tool-note">How far away every world is</span>
+          </summary>
           <div class="panel">
             <table>
               <caption></caption>
@@ -65,9 +98,13 @@
           </div>
         </details>
         <details id="sky" name="tool">
-          <summary>Stars</summary>
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.4 5.6 6.1.5-4.6 4 1.4 5.9-5.3-3.2-5.3 3.2 1.4-5.9-4.6-4 6.1-.5z"/></svg>
+            <span class="tool-name">Stars</span>
+            <span class="tool-note">Named stars and constellations</span>
+          </summary>
           <div class="panel">
-            <h2>Stars</h2>
+            <h2>Find your way around the sky</h2>
             <label class="field">Look at <select id="star-jump" disabled><option value="">a named star…</option></select></label>
             <label class="check"><input type="checkbox" id="show-constellations" disabled /> Draw the constellations</label>
             <label class="check"><input type="checkbox" id="show-guides" checked /> Show names and orbits</label>
@@ -76,15 +113,24 @@
             <ul id="star-legend"></ul>
           </div>
         </details>
-        <button type="button" id="sound" aria-pressed="false">Sound</button>
+        <button type="button" id="sound" aria-pressed="false" title="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="speaker" d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="m16 9.5 5 5m0-5-5 5"/></svg>
+          <span class="tool-name">Sound</span>
+          <span class="tool-note">Each world hums its own orbit</span>
+        </button>
         <details id="about" name="tool">
-          <summary>Help</summary>
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M9.6 9.6a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.9-1.1 1.7M12 16.6v.1"/></svg>
+            <span class="tool-name">Help</span>
+            <span class="tool-note">Controls, what is real, credits</span>
+          </summary>
           <div class="panel">
             <h2>Getting around</h2>
             <ul class="keys">
               <li>Drag, or <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, to circle the world you are at</li>
               <li>Scroll, pinch, or <kbd>+</kbd> <kbd>−</kbd>, to move closer or farther</li>
               <li>Click a world, spacecraft or bright star to open it</li>
+              <li>Set the clock to any day from 1900 to 2100: what happens in the sky that day shows above the clock. “Events” lists what is coming and what has been</li>
               <li>In “How big?”, scroll or pinch to go in and out, and click the view to pause</li>
               <li>At Jupiter, Saturn, Uranus and Neptune, “Show all its moons” draws the small ones</li>
               <li><kbd>W</kbd> <kbd>S</kbd> to fly freely, <kbd>A</kbd> <kbd>D</kbd> to turn, <kbd>Q</kbd> <kbd>E</kbd> to roll, <kbd>B</kbd> to brake</li>
@@ -179,6 +225,8 @@
 
     <p id="hud" aria-live="off"></p>
     <div id="announce" class="visually-hidden" role="status" aria-live="polite"></div>
+
+    <section id="day-notice" aria-label="On this day" hidden></section>
 
     <div id="zoom" role="group" aria-label="Distance">
       <button type="button" data-zoom="in" aria-label="Closer">+</button>

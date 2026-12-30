@@ -98,6 +98,14 @@ export function applySunlight(
           vec3 pointView = -vViewPosition;
           float visible = sunVisible( pointView );
           vec3 sunLeft = vec3( visible );
+          #ifdef USE_NORMALMAP
+          {
+            // A pixel on the edge of the disc is worked out just past it, where slopes would catch sunlight from behind: dots of light around a new Moon.
+            vec3 toEye = normalize( vViewPosition );
+            vec3 ground = normalize( nonPerturbedNormal - toEye * min( dot( nonPerturbedNormal, toEye ), 0.0 ) );
+            sunLeft *= smoothstep( -0.02, 0.01, dot( ground, normalize( uSunView - pointView ) ) );
+          }
+          #endif
           ${extra?.code ?? ""}
           vec3 glow = reflectedLight.directDiffuse * uShadowGlow * ( 1.0 - visible );
           reflectedLight.directDiffuse = reflectedLight.directDiffuse * sunLeft + glow;

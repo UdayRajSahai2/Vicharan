@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDays, formatHours, formatIst, formatIstDay, formatIstTime, formatKm, formatKmWithin, formatLightTime, formatSpeedWithin, formatWait } from "./format";
+import { formatDays, formatHours, formatIst, formatIstDay, formatIstMonth, formatIstTime, formatKm, formatKmWithin, formatLasting, formatLightTime, formatPlace, formatSpan, formatSpeedWithin, formatWait, istDayStart } from "./format";
 
 describe("format", () => {
   it("formats distances", () => {
@@ -49,5 +49,30 @@ describe("formatWait", () => {
     [5.4 * 3_600_000, "in 5 hours"],
     [81.2 * 86_400_000, "in 81 days"],
     [2 * 365.25 * 86_400_000, "in 2.0 years"],
+    [-10 * 60_000, "within the last hour"],
+    [-30 * 3_600_000, "30 hours ago"],
+    [-3 * 365.25 * 86_400_000, "3.0 years ago"],
   ])("%d ms", (ms, text) => expect(formatWait(ms)).toBe(text));
+});
+
+describe("spans, places and days", () => {
+  it("formats a span to one unit", () => {
+    expect(formatSpan(60_000)).toBe("1 minute");
+    expect(formatSpan(89 * 60_000)).toBe("89 minutes");
+    expect(formatSpan(5.4 * 3_600_000)).toBe("5 hours");
+  });
+  it("formats how long something lasts, to the minute", () => {
+    expect(formatLasting(25 * 60_000)).toBe("25 minutes");
+    expect(formatLasting(208.6 * 60_000)).toBe("3 h 29 min");
+  });
+  it("formats a place on Earth", () => {
+    expect(formatPlace(25.5, 33.2, 0)).toBe("26° N, 33° E");
+    expect(formatPlace(-12.34, -45.6)).toBe("12.3° S, 45.6° W");
+  });
+  it("starts the day in India at 18:30 UTC", () => {
+    expect(istDayStart(new Date("2026-12-30T18:29:59Z")).toISOString()).toBe("2026-12-29T18:30:00.000Z");
+    expect(istDayStart(new Date("2026-12-30T18:30:00Z")).toISOString()).toBe("2026-12-30T18:30:00.000Z");
+    expect(istDayStart(new Date("1900-01-01T00:00:00Z")).toISOString()).toBe("1899-12-31T18:30:00.000Z");
+    expect(formatIstMonth(new Date("2026-12-31T19:00:00Z"))).toBe("January 2027");
+  });
 });

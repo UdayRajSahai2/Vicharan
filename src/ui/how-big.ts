@@ -37,7 +37,12 @@ const TAP_MAX_MOVE_PX = 8;
 export interface HowBig {
   readonly active: boolean;
   start(): void;
+  /** Holds the film where it is. */
+  pause(): void;
+  /** The visitor is done with it: `onEnd` runs. */
   leave(): void;
+  /** Ends it without `onEnd`, because something else has the screen now. */
+  stop(): void;
 }
 
 export interface HowBigOptions {
@@ -263,7 +268,7 @@ export function createHowBig({ root, now, dataUrl, announce, onEnd }: HowBigOpti
     frameWords();
   }
 
-  function leave() {
+  function stop() {
     if (!active) return;
     active = false;
     opening++;
@@ -272,6 +277,11 @@ export function createHowBig({ root, now, dataUrl, announce, onEnd }: HowBigOpti
     cosmos = null;
     touches.clear();
     root.hidden = true;
+  }
+
+  function leave() {
+    if (!active) return;
+    stop();
     onEnd();
   }
 
@@ -295,6 +305,10 @@ export function createHowBig({ root, now, dataUrl, announce, onEnd }: HowBigOpti
       raf = requestAnimationFrame(frame);
       void open();
     },
+    pause() {
+      if (playing) togglePlay();
+    },
     leave,
+    stop,
   };
 }

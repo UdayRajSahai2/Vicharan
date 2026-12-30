@@ -9,7 +9,7 @@ Kaksha's `/solar` page loads Vicharan in an `<iframe>` and talks to it with `pos
 - **Isolation.** Each app gets its own WebGL context, keyboard focus and three.js version. Kaksha's globe and Vicharan never fight over the GPU on the same page.
 - **Reuse.** The same page works on its own site, and both projects can live on a portfolio.
 
-The explorer is also exported as `mountExplorer(container, options)` from `src/explorer.ts`. If an iframe ever gets in the way, Kaksha can import it directly instead, and nothing about the explorer changes. The explorer does no network I/O: a host that imports it directly fetches `stars.json` itself, checks it with `isStarCatalogue`, and passes it to `explorer.setStars(catalogue)`, as `src/main.ts` does. The orbit-line colour comes from the `--orbit` CSS variable on the container. A host may pass `onSelect(picked)` to hear when the visitor clicks a body or a named star (`{ kind: "body", name }` or `{ kind: "star", star }`), call `explorer.selectStar(star, turnToFace)` to label one, `explorer.flyTo(name, options)` to travel to a body or spacecraft (options: view, fill, duration), `explorer.setFrameShift(right, down)` to leave room for its own panels, and call `explorer.measure(name)` for live distances; `src/ui/body-card.ts` shows one way to use them.
+The explorer is also exported as `mountExplorer(container, options)` from `src/explorer.ts`. If an iframe ever gets in the way, Kaksha can import it directly instead, and nothing about the explorer changes. The explorer does no network I/O: a host that imports it directly fetches `stars.json` itself, checks it with `isStarCatalogue`, and passes it to `explorer.setStars(catalogue)`, as `src/main.ts` does. The orbit-line colour comes from the `--orbit` CSS variable on the container. A host may pass `onSelect(picked)` to hear when the visitor clicks a body or a named star (`{ kind: "body", name }` or `{ kind: "star", star }`), call `explorer.selectStar(star, turnToFace)` to label one, `explorer.flyTo(name, options)` to travel to a body or spacecraft (options: view, fill, duration), `explorer.lookFromEarth(name, options)` to look at a body from Earth through a telescope, `explorer.showLineUp(names)` to join bodies with a line, `explorer.setFrameShift(right, down)` to leave room for its own panels, and call `explorer.measure(name)` for live distances; `src/ui/body-card.ts` shows one way to use them.
 
 ## Message protocol
 
@@ -25,7 +25,7 @@ Defined in [`src/embed-protocol.ts`](../src/embed-protocol.ts). Both sides check
 
 Allowed parent origins come from `VITE_ALLOWED_PARENTS`, a comma-separated list. In development they default to Kaksha's local addresses (`localhost:5173`, `127.0.0.1:5173`, `127.0.0.1:8080`). The production build (`.github/workflows/deploy.yml`) takes them from the repository variable `VITE_ALLOWED_PARENTS`; while it is unset, no parent is allowed and the embed ignores every message.
 
-With `?embed=1` the page skips the opening and hides its title, footer, clock controls, Journey, Moments and Distances, which the host has its own versions of. The line of worlds, Stars, Sound and Help (with the credits) stay.
+With `?embed=1` the page skips the opening and hides its title, footer, clock controls, Journey, Events (with the notice of what happens that day) and Distances, which the host has its own versions of. The line of worlds, Stars, Sound and Help (with the credits) stay.
 
 ## Kaksha side (sketch, not yet added to Kaksha)
 

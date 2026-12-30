@@ -1,12 +1,7 @@
-/* Anek (Ek Type, OFL): one Indian family drawn for Latin and Devanagari together. public/fonts/OFL.txt */
+/* Anek (Ek Type, OFL). public/fonts/OFL.txt */
 @font-face {
   font-family: "Anek"; src: url("/fonts/anek-latin.woff2") format("woff2");
   font-weight: 100 800; font-stretch: 75% 125%; font-display: swap;
-}
-/* Only the letters of विचरण. */
-@font-face {
-  font-family: "Anek"; src: url("/fonts/anek-devanagari-vicharan.woff2") format("woff2");
-  font-weight: 300; font-stretch: 100%; font-display: swap; unicode-range: U+91a, U+923, U+930, U+935, U+93f;
 }
 
 :root {
@@ -78,10 +73,16 @@ button, summary { cursor: pointer; }
 .vch-label--craft::before { border-color: var(--spacecraft); border-radius: 0; transform: rotate(45deg); width: 5px; height: 5px; left: -2.5px; margin-top: -3.5px; opacity: 1; }
 .vch-label--star::before { width: 16px; height: 16px; left: -8px; margin-top: -9px; border-color: var(--accent); opacity: 1; }
 
+/* Through the telescope: the ring goes around the disc, --ring wide. */
+.vch-label--ringed { padding-left: calc(var(--ring) / 2 + 8px); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 5px var(--bg); }
+.vch-label.vch-label--ringed::before { width: var(--ring); height: var(--ring); left: calc(var(--ring) / -2); margin-top: calc(var(--ring) / -2 - 1px); }
+
 /* Text on the left of its marker, near the right edge. */
 .vch-label--left { padding: 0 12px 0 0; }
 .vch-label--left::before { left: auto; right: -4px; }
 .vch-label--left:is(.vch-label--moon, .vch-label--craft)::before { left: auto; right: -2.5px; }
+.vch-label--left.vch-label--ringed { padding: 0 calc(var(--ring) / 2 + 8px) 0 0; }
+.vch-label--left.vch-label--ringed::before { left: auto; right: calc(var(--ring) / -2); }
 
 /* ---- Top bar ---- */
 #top {
@@ -93,17 +94,43 @@ button, summary { cursor: pointer; }
 #home { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
 #home:hover { color: var(--accent); }
 #top h1 svg { width: 2.1rem; height: 2.1rem; margin: -0.3rem 0.5rem 0 -0.2rem; }
-#top h1 span { font-weight: 300; font-size: 1.125rem; color: var(--muted); margin-left: 0.6rem; }
-#menu { display: none; }
-#tools { display: flex; align-items: center; gap: 0.15rem; }
+#menu {
+  min-height: 2.75rem; padding: 0.2rem 1.1rem 0.1rem; border-radius: 1.4rem;
+  background: rgb(0 0 0 / 0.5); border: 1px solid rgb(233 237 242 / 0.38);
+}
+#menu:hover { border-color: var(--ink); }
+#menu[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+
+/* The menu. Each tool is a row: icon, name, what it is for. */
+#tools {
+  position: fixed; top: calc(4.25rem + env(safe-area-inset-top)); right: var(--edge); display: none; padding: 0.4rem;
+  overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain;
+  background: #070a11; border: 1px solid var(--line); border-radius: 0.9rem; box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.55);
+}
+body[data-menu="true"] #tools { display: grid; }
 #tools > button, #tools summary {
-  display: flex; align-items: center; min-height: 2.75rem; padding: 0.2rem 0.8rem 0; list-style: none;
-  background: none; border: 0; font-size: 0.9375rem; white-space: nowrap; color: var(--ink); text-shadow: 0 0 6px #000;
+  display: grid; grid-template-columns: 1.5rem 1fr auto; align-items: center; column-gap: 0.9rem; width: 100%; min-height: 3.5rem; padding: 0.45rem 0.8rem;
+  list-style: none; text-align: left; background: none; border: 0; border-radius: 0.6rem; font-size: 0.9375rem; color: var(--ink);
 }
 #tools summary::-webkit-details-marker { display: none; }
-#tools > button:hover, #tools summary:hover, #tools details[open] summary { color: var(--accent); }
-#sound[aria-pressed="true"] { color: var(--accent); }
-#sound[aria-pressed="true"]::after { content: "on"; margin-left: 0.35rem; }
+#tools > button:hover, #tools summary:hover { background: rgb(233 237 242 / 0.07); }
+#tools > button:focus-visible, #tools summary:focus-visible { outline-offset: -2px; border-radius: 0.6rem; }
+#tools :is(button, summary) > svg {
+  grid-row: 1 / span 2; width: 1.5rem; height: 1.5rem; color: var(--accent);
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.tool-name { grid-column: 2; font-weight: 500; line-height: 1.3; }
+.tool-note { grid-column: 2; font-size: 0.8125rem; line-height: 1.3; color: var(--muted); }
+#tools [aria-current="true"] .tool-name { color: var(--accent); }
+#sound .speaker { fill: currentColor; }
+#sound[aria-pressed="true"] .cross, #sound[aria-pressed="false"] .waves { display: none; }
+/* Said to screen readers by aria-pressed. */
+#sound::after { content: "Off" / ""; grid-column: 3; grid-row: 1 / span 2; padding: 0.15rem 0.6rem 0.05rem; border: 1px solid var(--line); border-radius: 1rem; font-size: 0.8125rem; color: var(--muted); }
+#sound[aria-pressed="true"]::after { content: "On" / ""; border-color: var(--accent); color: var(--accent); }
+/* An open tool has the menu to itself, with its name as the way back. */
+#tools:has(> details[open]) > :not([open]) { display: none; }
+#tools details[open] > summary { position: sticky; z-index: 2; top: 0; background: #070a11; border-bottom: 1px solid var(--line); border-radius: 0; }
+#tools details[open] > summary > :is(svg, .tool-note) { display: none; }
 .panel {
   position: fixed; top: 4.25rem; right: var(--edge); width: min(27rem, calc(100% - 2 * var(--edge)));
   max-height: calc(100% - 5rem - var(--deck-height)); overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain;
@@ -127,27 +154,27 @@ select option { background: #0a0e16; }
 .swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%; margin-right: 0.6rem; vertical-align: -0.02rem; }
 #star-legend b { color: var(--ink); font-weight: 600; }
 
-#moment-list li { padding: 0.9rem 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: center; margin: 0; }
-#moment-list strong { color: var(--ink); font-weight: 500; font-size: 1.0625rem; }
-#moment-list .when { font-variant-numeric: tabular-nums; }
-#moment-list p { grid-column: 1; margin: 0; }
-#moment-list button {
-  grid-column: 2; grid-row: 1 / span 3; min-height: 2.75rem; padding: 0.2rem 1rem 0.1rem; border-radius: 1.4rem;
+#events li { padding: 0.7rem 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: center; margin: 0; }
+#events strong { color: var(--ink); font-weight: 500; font-size: 1.0625rem; }
+#events .when { grid-column: 1; font-variant-numeric: tabular-nums; }
+#events li button, #events [data-events="more"] {
+  min-height: 2.75rem; padding: 0.2rem 1rem 0.1rem; border-radius: 1.4rem;
   background: none; border: 1px solid rgb(233 237 242 / 0.38); color: var(--ink);
 }
-#moment-list button:hover { border-color: var(--accent); color: var(--accent); }
+#events li button { grid-column: 2; grid-row: 1 / span 2; }
+#events :is(li button, [data-events="more"]):hover { border-color: var(--accent); color: var(--accent); }
+#events p:empty { display: none; }
 
 /* Missions: a long list, so rows off screen cost nothing until they are scrolled to. */
-#missions .panel { width: min(38rem, calc(100% - 2 * var(--edge))); }
-.mission-filters { margin-top: 0.6rem; }
-.mission-filters select { flex: 1; min-width: 0; min-height: 2.75rem; }
-.mission-filters fieldset { border: 0; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.mission-filters fieldset label { position: relative; }
-.mission-filters input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; width: 100%; height: 100%; }
-.mission-filters fieldset span { display: flex; align-items: center; min-height: 2.5rem; padding: 0.15rem 0.9rem 0; border: 1px solid var(--line); border-radius: 1.25rem; color: var(--ink); font-variant-numeric: tabular-nums; }
-.mission-filters input:hover + span { border-color: var(--ink); }
-.mission-filters input:checked + span { border-color: var(--accent); color: var(--accent); }
-.mission-filters input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(.mission-filters, .event-filters) { margin-top: 0.6rem; }
+:is(.mission-filters, .event-filters) select { flex: 1; min-width: 0; min-height: 2.75rem; }
+:is(.mission-filters, .event-filters) fieldset { border: 0; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+:is(.mission-filters, .event-filters) fieldset label { position: relative; }
+:is(.mission-filters, .event-filters) input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; width: 100%; height: 100%; }
+:is(.mission-filters, .event-filters) fieldset span { display: flex; align-items: center; min-height: 2.5rem; padding: 0.15rem 0.9rem 0; border: 1px solid var(--line); border-radius: 1.25rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+:is(.mission-filters, .event-filters) input:hover + span { border-color: var(--ink); }
+:is(.mission-filters, .event-filters) input:checked + span { border-color: var(--accent); color: var(--accent); }
+:is(.mission-filters, .event-filters) input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 #missions section h3 { position: sticky; top: -1.25rem; z-index: 1; margin: 1.4rem -1.4rem 0; padding: 0.7rem 1.4rem 0.45rem; background: #070a11; font-size: 1.5rem; font-weight: 200; font-stretch: 125%; }
 #missions section ul { margin: 0; }
 #missions section li {
@@ -260,6 +287,17 @@ body[data-close="true"] #body-card { background: rgb(0 0 0 / 0.6); border-radius
 #zoom { position: fixed; z-index: 1; right: var(--edge); bottom: calc(var(--deck-height) + 1rem); display: grid; border: 1px solid var(--line); border-radius: 1.4rem; background: rgb(0 0 0 / 0.45); }
 #zoom button { width: 2.75rem; height: 2.75rem; font-size: 1.375rem; line-height: 1; background: none; border: 0; }
 #zoom button:hover { color: var(--accent); }
+/* What happens in the sky on the day shown, just above the clock that sets it. */
+#day-notice {
+  position: fixed; z-index: 1; right: calc(var(--edge) + 3.6rem); bottom: calc(var(--deck-height) + 1rem); display: grid; gap: 0.4rem; justify-items: end;
+  max-width: calc(100% - 2 * var(--edge) - 3.6rem);
+}
+#day-notice button {
+  min-height: 2.5rem; max-width: 100%; padding: 0.3rem 1rem 0.2rem; border-radius: 1.25rem; text-align: left; font-size: 0.9375rem; line-height: 1.25; font-variant-numeric: tabular-nums;
+  background: rgb(0 0 0 / 0.55); border: 1px solid rgb(245 200 119 / 0.5); color: var(--ink);
+}
+#day-notice button::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.55rem; border-radius: 50%; background: var(--accent); }
+#day-notice button:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ---- The deck: the clock, and the solar system as a line ---- */
 #deck { position: fixed; z-index: 2; inset: auto 0 0; height: var(--deck-height); padding: 0 var(--edge); background: linear-gradient(transparent, rgb(0 0 0 / 0.72) 45%); pointer-events: none; }
@@ -305,20 +343,33 @@ body[data-close="true"] #body-card { background: rgb(0 0 0 / 0.6); border-radius
 }
 
 /* During the opening and the journey the scene has the screen to itself. */
-body[data-scene] :is(#deck, #zoom, #body-card, #hud) { display: none; }
-body:is([data-scene="journey"], [data-scene="how-big"]) #tools > :not(#sound) { display: none; }
+body[data-scene] :is(#deck, #zoom, #day-notice, #body-card, #hud) { display: none; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .no-script { position: fixed; inset: auto var(--edge) 20vh; max-width: 30rem; font-size: 1.25rem; }
 
 /* Embedded in Kaksha (docs/EMBEDDING.md): the host has the clock, the table and the page title. */
-body[data-embed="true"] :is(#top h1, #start-journey, #start-how-big, #missions, #moments, #distances, #time-controls, #credit) { display: none; }
+body[data-embed="true"] :is(#top h1, #start-journey, #start-how-big, #missions, #events, #day-notice, #distances, #time-controls, #credit) { display: none; }
 body[data-embed="true"] #top { justify-content: flex-end; }
+/* Three tools are left, so they stand in a row by name, without a menu. */
+body[data-embed="true"] {
+  & #menu, & #tools .tool-note, & #tools summary > svg, & #sound::after { display: none; }
+  & #tools { position: static; display: flex; gap: 0.15rem; padding: 0; overflow: visible; background: none; border: 0; box-shadow: none; }
+  & #tools > :is(#sky, #about) { display: block; }
+  & #tools > #sound { display: flex; width: auto; min-height: 2.75rem; }
+  & #tools summary { display: flex; min-height: 2.75rem; padding: 0.2rem 0.8rem 0; }
+  & #tools details[open] > summary { position: static; background: none; border: 0; color: var(--accent); }
+  & #tools :is(button, summary):hover { background: none; color: var(--accent); }
+  & #sound:not([aria-pressed="true"]) svg { color: var(--ink); }
+  & #sound .tool-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  & #tools .tool-name { font-weight: 400; text-shadow: 0 0 6px #000; }
+}
 body[data-embed="true"] #hud { inset: 1.6rem auto auto var(--edge); transform: none; text-align: left; }
 
 /* No 3D view (src/ui/text-only.ts): the explanation and the table stay; everything that drives the scene goes. */
 body[data-text-only="true"] { overflow: auto; }
-body[data-text-only="true"] :is(#deck, #zoom, #intro, #menu, #tools > :not(#distances), #distances > summary) { display: none; }
+body[data-text-only="true"] #tools { display: block; position: static; padding: 0; background: none; border: 0; box-shadow: none; }
+body[data-text-only="true"] :is(#deck, #zoom, #day-notice, #intro, #menu, #tools > :not(#distances), #distances > summary) { display: none; }
 body[data-text-only="true"] #hud { inset: 4.5rem auto auto var(--edge); transform: none; text-align: left; max-width: 40rem; }
 body[data-text-only="true"] .panel { top: 11rem; left: var(--edge); right: auto; width: min(40rem, calc(100% - 2 * var(--edge))); max-height: calc(100% - 13.5rem); }
 
@@ -331,37 +382,49 @@ body[data-text-only="true"] .panel { top: 11rem; left: var(--edge); right: auto;
   #time-controls { left: var(--edge); right: auto; top: 2.7rem; }
 }
 
-/* Phones: the tools wait behind one button, and each opens as a page of its own with its name as the way back. */
-/* Narrow, but with the tools still in a row: seven of them have to fit beside the name. */
-@media (min-width: 761px) and (max-width: 900px) and (min-height: 521px) {
-  body:not([data-embed="true"]) #top h1 span { display: none; }
-  #tools { gap: 0; }
-  #tools > button, #tools summary { padding-inline: 0.55rem; }
-}
-
-@media (max-width: 760px), (max-height: 520px) {
-  body:not([data-embed="true"]) #menu {
-    display: block; min-height: 2.75rem; padding: 0.2rem 1.1rem 0.1rem; margin: -0.4rem 0; border-radius: 1.4rem;
-    background: rgb(0 0 0 / 0.5); border: 1px solid rgb(233 237 242 / 0.38);
+/* Wide screens: two columns, places to go and things to use. A tool opens inside the menu. */
+@media (min-width: 760.02px) and (min-height: 520.02px) {
+  body:not([data-embed="true"], [data-text-only="true"]) {
+    & #tools {
+      width: 38rem; max-height: calc(100dvh - 5rem - var(--deck-height));
+      grid-template: repeat(4, auto) / 1fr 1fr; grid-auto-flow: column; column-gap: 0.4rem;
+    }
+    & #tools:has(> details[open]) { display: block; width: 27rem; padding: 0; scroll-padding-top: 3.5rem; }
+    & #tools:has(> #missions[open]) { width: 38rem; }
+    & #tools details[open] > summary { min-height: 3rem; }
+    & #tools details[open] > summary:hover { color: var(--accent); }
+    & #tools details[open] > summary::before {
+      content: ""; justify-self: center; width: 0.55rem; height: 0.55rem; border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(45deg);
+    }
+    & .panel { position: static; width: auto; max-height: none; overflow: visible; border: 0; border-radius: 0; background: none; }
+    & #missions section h3 { top: 3rem; }
   }
+}
+@media (min-width: 760.02px) and (min-height: 520.02px) and (prefers-reduced-motion: no-preference) {
+  body[data-menu="true"] #tools { animation: menu-in 0.16s ease-out; }
+  #tools :is(button, summary) { transition: background-color 0.12s; }
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(-0.4rem); } }
+
+/* Phones: one column, and each tool opens as a page of its own. */
+@media (max-width: 760px), (max-height: 520px) {
+  #menu { margin: -0.4rem 0; }
   #top { padding-top: calc(0.8rem + env(safe-area-inset-top)); }
   body[data-menu="true"] #top { z-index: 5; }
-  body:not([data-embed="true"], [data-text-only="true"]):not([data-menu="true"]) #tools { display: none; }
-  body:not([data-embed="true"], [data-text-only="true"]) #tools {
-    position: fixed; inset: calc(4.2rem + env(safe-area-inset-top)) var(--edge) auto; display: grid; max-height: calc(100dvh - 5.5rem - env(safe-area-inset-top)); overflow-y: auto;
-    padding: 0.5rem 0; background: #070a11; border: 1px solid var(--line); border-radius: 0.75rem;
+  body:not([data-embed="true"], [data-text-only="true"]) {
+    & #tools { top: calc(4.2rem + env(safe-area-inset-top)); left: var(--edge); max-height: calc(100dvh - 5.2rem - env(safe-area-inset-top)); }
+    & .tool-name { font-size: 1.0625rem; }
+    & #tools details[open] > summary {
+      position: fixed; z-index: 3; inset: 0 0 auto; min-height: calc(3.6rem + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--edge) 0;
+      grid-template-columns: 1fr auto;
+    }
+    & #tools details[open] .tool-name { grid-column: 1; }
+    & #tools details[open] > summary::after { content: "Close"; color: var(--accent); font-size: 1rem; }
   }
-  body:not([data-embed="true"]) :is(#tools > button, #tools summary) { width: 100%; min-height: 3.1rem; padding-inline: 1.25rem; font-size: 1.125rem; text-align: left; }
-  body:not([data-embed="true"], [data-text-only="true"]) #tools details[open] > summary {
-    position: fixed; z-index: 3; inset: 0 0 auto; min-height: calc(3.6rem + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--edge) 0;
-    background: #070a11; border-bottom: 1px solid var(--line); color: var(--ink);
-  }
-  body:not([data-embed="true"], [data-text-only="true"]) #tools details[open] > summary::after { content: "Close"; margin-left: auto; color: var(--accent); font-size: 1rem; }
   body:not([data-embed="true"], [data-text-only="true"]) .panel {
     z-index: 2; inset: calc(3.6rem + env(safe-area-inset-top)) 0 0; width: auto; max-height: none; border: 0; border-radius: 0; background: #070a11;
     padding: 1.25rem var(--edge) calc(1.5rem + env(safe-area-inset-bottom));
   }
-  body:not([data-text-only="true"]) #missions .panel { width: auto; }
   #missions section h3 { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
 
   #intro, #journey { bottom: calc(4dvh + var(--footer-height)); }
@@ -380,7 +443,13 @@ body[data-text-only="true"] .panel { top: 11rem; left: var(--edge); right: auto;
   #body-card .actions button { min-height: 2.5rem; padding-inline: 0.7rem; font-size: 0.9375rem; }
   .card-story { font-size: 1rem; margin-top: 0.4rem; }
   .card-kind { display: none; }
-  #body-card:has([aria-pressed="true"]) .card-story { display: none; }
+  #body-card:not([data-about="event"]):has([aria-pressed="true"]) .card-story { display: none; }
+  /* An event is nothing without its date. */
+  #body-card[data-about="event"] .card-kind { display: block; margin-top: 0.1rem; }
+  #body-card[data-about="event"] .card-head h2 { font-size: 1.5rem; line-height: 1; padding-top: 0.6rem; }
+  /* The event being watched has the small screen to itself. */
+  body:has(#body-card[data-about="event"]:not([hidden])) #day-notice { display: none; }
+  #day-notice button:not(:first-child) { display: none; }
   #body-card dl { margin-top: 0.5rem; }
   #time-controls { gap: 0.4rem; }
   #time-controls > * { flex: none; }
@@ -405,6 +474,7 @@ body[data-text-only="true"] .panel { top: 11rem; left: var(--edge); right: auto;
   #rail-ship { top: 0; }
   /* Beside the world, so the words have the full width. */
   #zoom { top: calc(4.4rem + env(safe-area-inset-top)); bottom: auto; display: flex; }
+  #day-notice { top: calc(4.4rem + env(safe-area-inset-top)); bottom: auto; left: var(--edge); right: auto; justify-items: start; max-width: calc(100% - 2 * var(--edge) - 6.2rem); }
   #body-card { bottom: calc(var(--deck-height) + 0.25rem); width: calc(100% - 2 * var(--edge)); }
   #body-card .actions, .card-more { margin-top: 0.4rem; }
 }
@@ -420,10 +490,12 @@ body[data-text-only="true"] .panel { top: 11rem; left: var(--edge); right: auto;
 @media (max-width: 760px) and (min-height: 521px) and (max-height: 620px), (max-height: 385px) {
   #body-card:not(:has(.card-more[open])) .card-story { display: none; }
 }
+@media (max-width: 760px) and (min-height: 521px) and (max-height: 700px), (max-height: 520px) {
+  #body-card[data-about="event"] .card-aside { display: none; }
+}
 /* Small phones on their side: the mark alone stands for the name, which leaves the clock its place. */
 @media (max-height: 520px) and (max-width: 860px) {
   body #home { font-size: 0; }
-  body #home span { display: none; }
   body #top h1 svg { margin-right: 0; }
   body #time-controls { left: calc(var(--edge) + 3rem); gap: 0.3rem; }
   body #time-controls :is(button, select) { font-size: 0.8125rem; padding-inline: 0.5rem; }
@@ -448,11 +520,18 @@ body[data-text-only="true"] .panel { top: 11rem; left: var(--edge); right: auto;
   #intro .actions, #journey .actions { margin-top: 0.8rem; }
   #body-card { width: min(20rem, 42vw); max-height: calc(100dvh - var(--deck-height) - 4.6rem); }
   .card-head h2 { font-size: 1.75rem; }
+  /* An event's buttons come before its story, so they are never cut off. */
+  #body-card[data-about="event"] { display: flex; flex-direction: column; }
+  #body-card[data-about="event"] > * { flex: none; }
+  #body-card[data-about="event"] :is(.card-story, .card-more) { order: 1; }
   /* The clock moves up between the name and the menu. */
   .time-state { font-size: 0; gap: 0; margin: 0; }
   #time-controls { position: fixed; top: calc(0.75rem + env(safe-area-inset-top)); left: calc(var(--edge) + 13rem); right: calc(var(--edge) + 5.6rem); justify-content: flex-end; padding: 0; }
   #time-controls select { flex: 0 1 auto; width: 8rem; }
-  body:not([data-embed="true"], [data-text-only="true"]) #tools { left: auto; width: 20rem; grid-template-columns: 1fr 1fr; }
+  body:not([data-embed="true"], [data-text-only="true"]) #tools { left: auto; width: min(36rem, calc(100% - 2 * var(--edge))); grid-template: repeat(4, auto) / 1fr 1fr; grid-auto-flow: column; }
+  body:not([data-embed="true"], [data-text-only="true"]) :is(#tools > button, #tools details:not([open]) > summary) { min-height: 3.1rem; padding-block: 0.25rem; }
   #rail-moons { left: auto; right: calc(var(--edge) + 3.5rem); top: auto; bottom: 100%; max-width: calc(100vw - min(20rem, 42vw) - 2 * var(--edge) - 5rem); padding: 0; }
   #zoom { bottom: calc(var(--deck-height) + 0.25rem); }
+  /* Clear of the moons' row, which is beside the zoom buttons here. */
+  #day-notice { bottom: calc(var(--deck-height) + 3.1rem); max-width: calc(100vw - min(20rem, 42vw) - 2 * var(--edge) - 5rem); }
 }

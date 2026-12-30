@@ -15,7 +15,7 @@ It is a static site: no server, no accounts and no tracking. The priorities are 
 - **Visit worlds.** The Sun, the planets, Pluto and every major moon, plus 347 small outer moons you can switch on at the giant planets.
 - **Find spacecraft.** 14 deep-space craft, including the Voyagers, New Horizons and James Webb, and the ISS, Hubble and Tiangong around Earth.
 - **Read about 805 missions.** Past, current and planned, each with a short note on what it was for.
-- **Watch real moments.** Jump to the next eclipse, equinox or solstice, or to Io's shadow crossing Jupiter.
+- **Watch events, past and future.** Eclipses, transits, phases of the Moon, seasons, planets side by side, the shadows of Jupiter's moons and more, from space or as seen from Earth through a telescope. Set any date and the page names what happens in the sky that day.
 - **Look at the stars.** 8,920 naked-eye stars coloured by spectral class, and the 88 constellations.
 - **Move time.** Run the clock from real time to 11.6 days per second, or set any date from 1900 to 2100.
 
@@ -121,7 +121,7 @@ Positions are tested against [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizo
 | Titan | 957 km, 0.08% of its orbit | 2000 to 2050 |
 | Charon | 1 km | 2000 to 2050 |
 | ISS and Hubble | 15 km, with fresh orbit data | Two days |
-| Eclipse times, against NASA's catalogue | 60 seconds | Eclipses in the tests |
+| Eclipse times, against NASA's catalogues | 15 seconds | Every eclipse from 2001 to 2100 |
 
 Some things are deliberately not real:
 

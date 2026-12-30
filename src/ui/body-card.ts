@@ -5,7 +5,7 @@ import { BODY_MAP_FILES } from "../sky/body-maps";
 import { CRAFT_STORIES, STORIES } from "../sky/stories";
 import { BODIES } from "../sky/bodies";
 import type { NamedStar } from "../sky/star-catalogue";
-import { formatDays, formatHours, formatKm, formatKmWithin, formatLightTime, formatSpeedWithin, toIst } from "./format";
+import { formatDays, formatHours, formatKm, formatKmWithin, formatLightTime, formatPlace, formatSpeedWithin, toIst } from "./format";
 
 /** Speed of light, km/s (exact, SI definition of the metre). */
 const LIGHT_KM_S = 299_792.458;
@@ -80,6 +80,19 @@ const SWARM_PLANETS = ["Jupiter", "Saturn", "Uranus", "Neptune"];
 const SPACECRAFT_NOTE =
   "Real place, from JPL Horizons, between daily states. Not drawn to size: a few metres across, it would be far under a pixel. Its path is solid where the mission team has tracked it and dashed where it is their plan.";
 
+/** What the card says about an event in the sky (ui/event-watch.ts). */
+export interface EventCard {
+  title: string;
+  when: string;
+  story: string;
+  /** Figures that don't change as the clock runs. */
+  rows: readonly (readonly [term: string, value: string])[];
+  note: string;
+  source: string;
+  /** Buttons; `pressed` for the ways of looking, of which one is on. */
+  actions: readonly { text: string; pressed?: boolean; onClick: () => void }[];
+}
+
 export interface BodyCard {
   /** Fills and shows the card for a body in BODIES. */
   show(name: string): void;
@@ -92,6 +105,10 @@ export interface BodyCard {
   showSpacecraft(name: string, horizonsName: string): void;
   /** Fills and shows the card for a station or telescope around Earth. */
   showStation(name: string): void;
+  /** Fills and shows the card for an event. */
+  showEvent(e: EventCard): void;
+  /** Refreshes an event's live row, how far the clock is from it, and the line under the buttons. Does nothing unless an event is shown. */
+  updateEvent(clock: string, aside: string): void;
   /** Sets the small-moons button and the words under it. */
   setMoons(on: boolean, text: string): void;
   hide(): void;
@@ -101,6 +118,8 @@ export interface BodyCard {
   readonly shownSpacecraft: string | null;
   /** Name of the station shown, or null. */
   readonly shownStation: string | null;
+  /** True while the card is about an event. */
+  readonly shownEvent: boolean;
   /** True while the card is showing anything. */
   readonly open: boolean;
   /** Refreshes the live rows; call every frame while shown. */
@@ -138,6 +157,8 @@ export function createBodyCard(root: HTMLElement, { onClose, onMissions, onMoons
   let shownStation: string | null = null;
   let stationRows: Record<"altitude" | "speed" | "over" | "light" | "lap" | "fromShip" | "error" | "measured", HTMLElement> | null = null;
 
+  /** The live row of the event shown. */
+  let eventClock: HTMLElement | null = null;
   let shown: string | null = null;
   let live: { fromShip: HTMLElement; fromEarth: HTMLElement | null; light: HTMLElement | null; fromSun: HTMLElement | null } | null = null;
   let shownCraft: string | null = null;
@@ -174,6 +195,8 @@ export function createBodyCard(root: HTMLElement, { onClose, onMissions, onMoons
     craftRows = null;
     shownStation = null;
     stationRows = null;
+    eventClock = null;
+    delete root.dataset.about;
   }
 
   function clear(storyText: string) {
@@ -203,6 +226,30 @@ export function createBodyCard(root: HTMLElement, { onClose, onMissions, onMoons
   return {
     get shown() {
       return shown;
+    },
+    get shownEvent() {
+      return eventClock !== null;
+    },
+    showEvent(e) {
+      forget();
+      root.dataset.about = "event"; // its date stays on small screens (style.css)
+      setTitle(e.title);
+      kind.textContent = e.when;
+      clear(e.story);
+      eventClock = row("The clock is", "…", liveList);
+      for (const [term, value] of e.rows) row(term, value, liveList);
+      for (const { text, pressed, onClick } of e.actions) {
+        const b = action(text, onClick);
+        if (pressed !== undefined) b.setAttribute("aria-pressed", String(pressed));
+      }
+      note.textContent = e.note;
+      source.textContent = e.source;
+      root.hidden = false;
+    },
+    updateEvent(clock, asideText) {
+      if (!eventClock) return;
+      setText(eventClock, clock);
+      setText(aside, asideText);
     },
     get open() {
       return !root.hidden;
@@ -376,11 +423,6 @@ export function createBodyCard(root: HTMLElement, { onClose, onMissions, onMoons
       setText(live.fromSun, formatKm(d.fromSunKm));
     },
   };
-}
-
-/** "12.3° N, 45.6° W". */
-function formatPlace(latDeg: number, lonDeg: number): string {
-  return `${Math.abs(latDeg).toFixed(1)}° ${latDeg < 0 ? "S" : "N"}, ${Math.abs(lonDeg).toFixed(1)}° ${lonDeg < 0 ? "W" : "E"}`;
 }
 
 function formatYearsAgo(years: number): string {

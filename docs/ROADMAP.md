@@ -38,7 +38,7 @@ This brought several "Later" items forward. Still to do by hand: the QC pass on 
 - **Opening and journey:** a sunrise over Earth, then nine stops from home to the galactic centre and back, one real fact and one live figure each; the visitor sets the pace.
 - **New look and layout:** the solar system as a line to travel along, one card per world with a short story, the Anek typeface.
 - **Light:** eclipses and shadows, computed air on Earth, ring scattering, relief on the Moon, edge darkening on the Sun, flattened giants.
-- **Moments:** the next eclipses, season and Io shadow pass, each with a "Watch" button.
+- **Moments:** the next eclipses, season and Io shadow pass, each with a "Watch" button. Replaced by Events in M8.
 - **Pluto**, and real maps and rotation for the Galilean moons.
 - **Travel:** eased trips to worlds and spacecraft, circling, zoom by wheel, pinch, keys or buttons (so it works by touch).
 - **Links to a view:** `?focus=` and `?t=` open a world and a time. The "Copy link" button was removed on 2026-12-28 at the user's request.
@@ -58,6 +58,13 @@ Still to do by hand: as for M5, a real phone, a screen reader and the target lap
 - **One pull-back, 130 seconds:** from a car park at the Grand Canyon, past Earth, the planets, the stars, the Milky Way and the mapped galaxies, to the oldest light. Thirteen stops, from 200 metres across to 900 billion light-years.
 - **The visitor is in charge:** play, pause, Next, a slider, wheel and pinch, Leave at any moment. With reduced motion it waits and jumps from stop to stop.
 - Its 4.8 MB of data loads only when it is opened. Hidden in the Kaksha embed.
+
+## M8: Events (built 2026-12-30 at the user's request)
+Still to do by hand: as for M5, a real phone, a screen reader and the target laptop.
+- **Events, past and future,** for every world shown: eclipses, transits, phases and distance of the Moon, seasons, oppositions, conjunctions, widest angles from the Sun, planets side by side, and the shadows and eclipses of other planets' moons. This replaces Moments.
+- **Two ways to watch:** from space, with a line between the worlds that line up, or from Earth through a telescope.
+- **On the day shown:** whatever date the clock is set to, the page names what happens in the sky that day.
+- Hidden in the Kaksha embed.
 
 ## M4: Embed (week 5)
 - Kaksha `/solar` loads Vicharan in an iframe and syncs time ([EMBEDDING.md](EMBEDDING.md)).

@@ -23,6 +23,7 @@ import { createEarthLook, type EarthLook, type EarthMapUrls } from "./render/ear
 import { createEarthSky } from "./render/earth-sky";
 import { applyMapSpec, applyMoonRelief, MAP_SPECS } from "./render/moon-map";
 import { createMoonSwarm, type MoonSwarm } from "./render/moon-swarm";
+import { createLineUp } from "./render/line-up";
 import { createOrbitLines } from "./render/orbits";
 import { createRingUniforms, createSaturnRings, MAP_OUTER_KM, ringShadowPatch } from "./render/rings";
 import { createSpacecraftView, type SpacecraftView } from "./render/spacecraft";
@@ -32,7 +33,7 @@ import { createSunPicture } from "./render/sun-picture";
 import { applySunSurface } from "./render/sun-surface";
 import { applySunlight, createSunlightUniforms, MAX_OCCLUDERS } from "./render/sunlight";
 import { loadTextures } from "./render/textures";
-import { BODIES, type BodyInfo, helioPositionsKm, orientationScene, outerRadiusKm, surfaceRadiusKm } from "./sky/bodies";
+import { BODIES, type BodyInfo, helioPositionsKm, orientationScene, outerRadiusKm, seenFromEarthKm, surfaceRadiusKm } from "./sky/bodies";
 import type { ConstellationData } from "./sky/constellations";
 import { type BodyAxes, bodyAxesScene, earthAxesScene } from "./sky/rotation";
 import { distanceKm, raDecToSceneUnit, type Vec3, type Vec3Km } from "./sky/frames";
@@ -75,6 +76,17 @@ export interface TravelOptions {
   frameKm?: number;
   /** Length of the trip, seconds; 0 jumps. Always a jump when the visitor asks for reduced motion. */
   durationS?: number;
+}
+
+/** How to look at something from Earth. */
+export interface LookOptions {
+  /** Width of sky to show across the narrower side of the view, degrees. Defaults to the body filling `fill` of it. */
+  fieldDeg?: number;
+  fill?: number;
+  /** The most of the narrower side the body or field may take, where words leave it little room. */
+  maxFill?: number;
+  /** Watch from this place on Earth (degrees, north and east positive). Defaults to wherever the body is overhead. */
+  place?: { latDeg: number; lonDeg: number };
 }
 
 /** What a click picked: a body in BODIES by name, a spacecraft by name, or a named star from the catalogue. */
@@ -125,6 +137,10 @@ export interface FrameState {
   /** The body or spacecraft the ship is circling, or null while travelling or flying freely. */
   target: string | null;
   travelling: boolean;
+  /** How many times the telescope enlarges the view while looking from Earth (lookFromEarth); 1 otherwise. */
+  magnified: number;
+  /** Looking from Earth through the telescope. */
+  lookingFromEarth: boolean;
   nearest: { name: string; surfaceKm: number };
   sunDistanceKm: number;
   /** True while the ship is held at the nearest body's minimum altitude. */
@@ -138,6 +154,13 @@ export interface Explorer {
   time(): Date;
   /** Travels to a body or spacecraft and circles it until the visitor flies off. Unknown names do nothing. */
   flyTo(name: string, options?: TravelOptions): void;
+  /**
+   * Looks at a body as people on Earth see it, through a telescope: from just above the ground, with everything
+   * drawn where its light shows it (seenFromEarthKm). Lasts until the visitor travels or flies off. Unknown names, and Earth, do nothing.
+   */
+  lookFromEarth(name: string, options?: LookOptions): void;
+  /** Joins these bodies with a thin line, in order, and names them before any others; fewer than two removes it. */
+  showLineUp(names: readonly string[]): void;
   /** Moves closer (factor < 1) or farther (> 1) by scaling the height above the surface. */
   approach(factor: number): void;
   /** Turns to face a direction on the sky, J2000, easing there. */
@@ -228,6 +251,19 @@ const SUN_INTENSITY = 3.4;
 /** Sunlight Earth's air bends into its shadow, seen on the eclipsed Moon: linear RGB share. Stylised colour and strength. */
 const EARTH_SHADOW_GLOW = [0.11, 0.025, 0.008] as const;
 
+/** The ship's own view, degrees from top to bottom, and the narrowest the telescope goes: Pluto fills it. */
+const FOV_DEG = 50;
+const MIN_FOV_DEG = 2e-5;
+/** Looking from Earth, the ship hangs this far above the ground towards what it looks at: above the air, and near enough that things line up as they do for people below. */
+const LOOKOUT_KM = 300;
+/** The telescope opens this many times wider than it ends, and closes in. */
+const LENS_START = 6;
+const LENS_FILL = 0.42;
+/** How far the telescope can be turned away from what it looks at. */
+const MAX_PAN_RAD = Math.PI / 7;
+/** The view goes dark for this long, ms, on the way to the telescope: there is no path to fly between the two. */
+const CUT_MS = 350;
+
 /** Usual view of a body: side-lit, so it looks round and its day–night line shows. */
 const USUAL_VIEW: ParkingView = { phaseDeg: 48, elevationDeg: 8 };
 const USUAL_FILL = 0.52;
@@ -257,6 +293,8 @@ const SPACECRAFT_STOP_KM = 200_000;
 const SPACECRAFT_OFF_SUN_RAD = 0.09;
 /** Farthest the ship circles from, in body radii. */
 const MAX_ORBIT_RADII = 1_500;
+/** Farther from the Sun, to see the whole system from above, km (100 AU). */
+const MAX_SUN_ORBIT_KM = 1.5e10;
 const ORBIT_RAD_PER_PX = 0.0045;
 const ORBIT_KEY_RAD_S = 0.9;
 const DRIFT_RAD_S = 0.006;
@@ -264,10 +302,16 @@ const DRIFT_RAD_S = 0.006;
 const SETTLE_PER_S = 9;
 /** Wheel: height above the surface changes by a factor of e per this many pixels scrolled. */
 const WHEEL_PX_PER_E = 700;
+/** How quickly the telescope closes in or opens out, as SETTLE_PER_S. */
+const LENS_SETTLE_PER_S = 3.5;
 /** Keys that leave the circling and fly freely. */
 const FLY_KEYS = ["KeyW", "KeyS", "KeyA", "KeyD", "KeyQ", "KeyE"] as const;
 /** A body wider than this needs no label: it is what the visitor is looking at. */
 const LABEL_MAX_DISC_PX = 26;
+/** Through the telescope the target keeps its name up to this width, unless it is the Sun: a new Moon is nearly invisible. */
+const LOOKOUT_LABEL_MAX_DISC_PX = 120;
+/** Discs wider than this get their ring around them there. */
+const RINGED_FROM_PX = 6;
 
 /** When more than a third of the frames take longer than this, the scene is drawn with fewer pixels, step by step, down to MIN_SHARPNESS. */
 const SLOW_FRAME_S = 1 / 50;
@@ -291,6 +335,8 @@ const MOON_LABEL_FULL_GAP_PX = 44;
 const LABEL_MARKER_PX = 6;
 /** Constellation line colour if the host page doesn't set the `--constellation` CSS variable. */
 const DEFAULT_CONSTELLATION_COLOR = "#2c3a52";
+/** Colour of the line joining the worlds of an event if the host page doesn't set the `--accent` CSS variable. */
+const DEFAULT_LINE_UP_COLOR = "#f5c877";
 /** Orbit line colour if the host page doesn't set the `--orbit` CSS variable. */
 const DEFAULT_ORBIT_COLOR = "#33415a";
 /** Spacecraft path colour if the host page doesn't set the `--spacecraft` CSS variable. */
@@ -321,7 +367,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
   renderer.setPixelRatio(fullPixelRatio);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.002, 2e11);
+  const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.002, 2e11);
   scene.add(camera);
   scene.add(new THREE.AmbientLight(0xffffff, 0.02));
   const sunLight = new THREE.PointLight(0xffffff, SUN_INTENSITY, 0, 0); // no falloff: distances are huge
@@ -329,6 +375,8 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
 
   // 96 × 48 segments: the outline stays round (within 0.05% of the radius) when a body fills the view.
   const sphere = new THREE.SphereGeometry(1, 96, 48);
+  /** How many times the telescope enlarges the view; the Sun's filter follows it. */
+  const magnify = { value: 1 };
   const items = BODIES.map((info) => {
     const material =
       info.kind === "star"
@@ -365,7 +413,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
   const ringUniforms = createRingUniforms(saturnShape.equatorialKm, saturnShape.polarKm);
   items.forEach((it, i) => {
     const m = it.mesh.material;
-    if (m instanceof THREE.MeshBasicMaterial) applySunSurface(m, sunRadiusKm, true);
+    if (m instanceof THREE.MeshBasicMaterial) applySunSurface(m, sunRadiusKm, true, magnify);
     // Earth's is applied with its maps (createEarthLook), so its clouds share it.
     else if (it.info.name !== "Earth") applySunlight(m, sunlights[i]!.uniforms, i === saturnIndex ? ringShadowPatch(ringUniforms) : undefined);
   });
@@ -417,6 +465,8 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     labelRank[a]! - labelRank[b]! || shipDistanceKm[a]! - shipDistanceKm[b]!;
   const labelWidth = new Float64Array(BODIES.length);
   const labelHeight = new Float64Array(BODIES.length);
+  /** Width of each label's ring where it goes around the disc, px; 0 for the usual small one. */
+  const labelRingPx = new Float64Array(BODIES.length);
   let labelBoxes = new Float64Array(BODIES.length * 4);
   /** See setCovered. */
   let coveredBoxes: readonly number[] = [];
@@ -466,6 +516,10 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     orbitColor,
   );
   scene.add(orbits.group);
+  const lineUp = createLineUp(getComputedStyle(container).getPropertyValue("--accent").trim() || DEFAULT_LINE_UP_COLOR);
+  scene.add(lineUp.line);
+  /** 1 for bodies the line joins. */
+  const inLineUp = new Uint8Array(BODIES.length);
   let stars: StarField | null = null;
 
   let simMs = (opts.time ?? new Date()).getTime();
@@ -544,11 +598,19 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
   /** Turning towards a direction while staying put. */
   let turn: { from: THREE.Quaternion; to: THREE.Quaternion; tS: number } | null = null;
   let drift = false;
+  /** Looking from Earth: at which body, from which place (null: where it is overhead), and turned how far away from it. */
+  let lookout: { target: number; place: LookOptions["place"] | null; yawRad: number; pitchRad: number } | null = null;
+  /** The camera's height of view, settling towards `goalDeg`. */
+  const lens = { deg: FOV_DEG, goalDeg: FOV_DEG };
+  /** Per body: how long its light has been on its way, ms; all 0 except while looking from Earth. */
+  const lightMs = new Float64Array(BODIES.length);
+  let cutTimer = 0;
   const frameShift = { right: 0, down: 0, goalRight: 0, goalDown: 0 };
   const scratchA: Vec3Km = [0, 0, 0];
   const scratchB: Vec3Km = [0, 0, 0];
   const scratchOffset: Vec3Km = [0, 0, 0];
   const scratchLook = new THREE.Quaternion();
+  const panEuler = new THREE.Euler();
   const scratchStation: Vec3Km = [0, 0, 0];
   const scratchStationVel: Vec3 = [0, 0, 0];
   const craftWay = { toSun: new THREE.Vector3(), up: new THREE.Vector3(), ahead: new THREE.Vector3() };
@@ -571,6 +633,16 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     return craftView?.present[t.index] === 1 ? craftView.positionsKm[t.index]! : null;
   }
 
+  /** Direction from Earth's centre to a place on it at the time shown, scene axes, length 1. */
+  function towardsPlace(place: { latDeg: number; lonDeg: number }, out: Vec3): Vec3 {
+    earthAxesScene(new Date(simMs), axes);
+    const lat = THREE.MathUtils.degToRad(place.latDeg);
+    const lon = THREE.MathUtils.degToRad(place.lonDeg);
+    const [p, e, n] = [axes.prime, axes.east90, axes.north];
+    for (const k of [0, 1, 2] as const) out[k] = Math.cos(lat) * (Math.cos(lon) * p[k] + Math.sin(lon) * e[k]) + Math.sin(lat) * n[k];
+    return out;
+  }
+
   /** Where to park at a target. */
   function parkAt(t: Target, options: TravelOptions): OrbitPlace {
     if (t.kind === "craft") {
@@ -587,7 +659,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     }
     const info = BODIES[t.index]!;
     const c = posKm[t.index]!;
-    const fovRad = THREE.MathUtils.degToRad(camera.fov);
+    const fovRad = THREE.MathUtils.degToRad(FOV_DEG);
     const isSaturn = t.index === saturnIndex;
     const distanceKm = framingDistanceKm(
       options.frameKm ?? (isSaturn ? MAP_OUTER_KM : outerRadiusKm(info)),
@@ -595,14 +667,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
       fovRad,
       camera.aspect,
     );
-    if (options.above) {
-      earthAxesScene(new Date(simMs), axes);
-      const lat = THREE.MathUtils.degToRad(options.above.latDeg);
-      const lon = THREE.MathUtils.degToRad(options.above.lonDeg);
-      const [p, e, n] = [axes.prime, axes.east90, axes.north];
-      const along = (k: 0 | 1 | 2) => Math.cos(lat) * (Math.cos(lon) * p[k] + Math.sin(lon) * e[k]) + Math.sin(lat) * n[k];
-      return { ...placeFromOffset([along(0), along(1), along(2)]), distanceKm };
-    }
+    if (options.above) return { ...placeFromOffset(towardsPlace(options.above, [0, 0, 0])), distanceKm };
     // The Sun has no sunlit side: park on the side facing Earth, the face we see from home.
     const home = posKm[earthIndex]!;
     const toSun: Vec3 = info.kind === "star" ? [home[0] - c[0], home[1] - c[1], home[2] - c[2]] : [-c[0], -c[1], -c[2]];
@@ -617,7 +682,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
 
   /** Beside a model of a craft: a station from above and behind with Earth beneath it, Webb from the side its mirror faces. */
   function parkAtModel(name: string, c: Vec3Km): OrbitPlace {
-    const distanceKm = framingDistanceKm(modelHalfSizeKm(name), MODEL_FILL, THREE.MathUtils.degToRad(camera.fov), camera.aspect);
+    const distanceKm = framingDistanceKm(modelHalfSizeKm(name), MODEL_FILL, THREE.MathUtils.degToRad(FOV_DEG), camera.aspect);
     craftAxes(name, c);
     const { toSun, up, ahead } = craftWay;
     _x.crossVectors(ahead, up);
@@ -676,12 +741,113 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     return true;
   }
 
+  /** Puts the telescope away: the view opens out again as the ship moves on. */
+  function leaveLookout() {
+    clearTimeout(cutTimer);
+    canvas.style.opacity = "";
+    labels.style.opacity = "";
+    lens.goalDeg = FOV_DEG;
+    if (!lookout) return;
+    lookout = null;
+    lightMs.fill(0);
+  }
+
+  function lookFromEarth(name: string, options: LookOptions = {}) {
+    const index = find(name);
+    if (index === -1 || index === earthIndex) return;
+    clearTimeout(cutTimer);
+    startLoading(index);
+    const begin = () => {
+      const info = BODIES[index]!;
+      const date = new Date(simMs);
+      helioPositionsKm(date, posKm);
+      seenFromEarthKm(date, posKm, lightMs);
+      trip = null;
+      orbit = null;
+      turn = null;
+      ship.throttle = 0;
+      ship.speedKmS = 0;
+      setSharpness(fullPixelRatio);
+      lookout = { target: index, place: options.place ?? null, yawRad: 0, pitchRad: 0 };
+      const radiusKm = index === saturnIndex ? MAP_OUTER_KM : outerRadiusKm(info);
+      const widthRad = 2 * Math.asin(Math.min(radiusKm / distanceKm(posKm[index]!, posKm[earthIndex]!), 1));
+      const maxFill = options.maxFill ?? 1;
+      const fieldRad = options.fieldDeg !== undefined ? THREE.MathUtils.degToRad(options.fieldDeg) / maxFill : widthRad / Math.min(options.fill ?? LENS_FILL, maxFill);
+      // The field is across the narrower side; the camera's angle is from top to bottom.
+      const heightRad = 2 * Math.atan(Math.tan(fieldRad / 2) / Math.min(camera.aspect, 1));
+      lens.goalDeg = Math.min(Math.max(THREE.MathUtils.radToDeg(heightRad), MIN_FOV_DEG), FOV_DEG);
+      lens.deg = reducedMotion.matches ? lens.goalDeg : Math.min(lens.goalDeg * LENS_START, FOV_DEG);
+      canvas.style.opacity = "";
+      labels.style.opacity = "";
+    };
+    if (reducedMotion.matches) {
+      begin();
+      return;
+    }
+    for (const el of [canvas, labels]) {
+      el.style.transition = `opacity ${CUT_MS}ms`;
+      el.style.opacity = "0";
+    }
+    cutTimer = window.setTimeout(begin, CUT_MS);
+  }
+
+  /** One frame of looking from Earth: the ship keeps its place over the ground as Earth turns, and the telescope follows its target. */
+  function stepLookout(dtS: number) {
+    if (!lookout) return;
+    const earthKm = posKm[earthIndex]!;
+    const goal = posKm[lookout.target]!;
+    const radiusKm = BODIES[earthIndex]!.radiusKm;
+    for (const k of [0, 1, 2] as const) scratchA[k] = goal[k] - earthKm[k];
+    const farKm = Math.hypot(...scratchA);
+    for (const k of [0, 1, 2] as const) scratchA[k] /= farKm;
+    if (lookout.place) {
+      towardsPlace(lookout.place, scratchB);
+      // Once it has set there, on to the nearest place where it is still on the horizon.
+      const up = scratchA[0] * scratchB[0] + scratchA[1] * scratchB[1] + scratchA[2] * scratchB[2];
+      if (up < 0) {
+        for (const k of [0, 1, 2] as const) scratchB[k] -= up * scratchA[k];
+        const length = Math.hypot(...scratchB);
+        for (const k of [0, 1, 2] as const) scratchB[k] /= length;
+      }
+    } else for (const k of [0, 1, 2] as const) scratchB[k] = scratchA[k];
+    for (const k of [0, 1, 2] as const) scratchOffset[k] = scratchA[k] * farKm - scratchB[k] * radiusKm;
+    const sightKm = Math.hypot(...scratchOffset);
+    for (const k of [0, 1, 2] as const) ship.positionKm[k] = earthKm[k] + scratchB[k] * radiusKm + (scratchOffset[k] / sightKm) * LOOKOUT_KM;
+    const panRad = THREE.MathUtils.degToRad(lens.deg) * 0.5 * dtS;
+    const keys = flightKeys.keys;
+    if (keys.has("ArrowLeft")) pan(panRad, 0);
+    if (keys.has("ArrowRight")) pan(-panRad, 0);
+    if (keys.has("ArrowUp")) pan(0, panRad);
+    if (keys.has("ArrowDown")) pan(0, -panRad);
+    lookAlong(scratchOffset, ship.orientation).multiply(scratchLook.setFromEuler(panEuler.set(lookout.pitchRad, lookout.yawRad, 0, "YXZ")));
+  }
+
+  function pan(yawRad: number, pitchRad: number) {
+    if (!lookout) return;
+    lookout.yawRad = Math.min(Math.max(lookout.yawRad + yawRad, -MAX_PAN_RAD), MAX_PAN_RAD);
+    lookout.pitchRad = Math.min(Math.max(lookout.pitchRad + pitchRad, -MAX_PAN_RAD), MAX_PAN_RAD);
+  }
+
+  /** Opens or closes the view towards its goal, by ratio, so it feels the same at every power. */
+  function stepLens(dtS: number) {
+    if (lens.deg !== lens.goalDeg) {
+      const share = reducedMotion.matches ? 1 : 1 - Math.exp(-LENS_SETTLE_PER_S * dtS);
+      lens.deg *= (lens.goalDeg / lens.deg) ** share;
+      if (Math.abs(lens.deg / lens.goalDeg - 1) < 1e-4) lens.deg = lens.goalDeg;
+    }
+    if (camera.fov === lens.deg) return;
+    camera.fov = lens.deg;
+    camera.updateProjectionMatrix();
+    magnify.value = Math.tan(THREE.MathUtils.degToRad(FOV_DEG) / 2) / Math.tan(THREE.MathUtils.degToRad(lens.deg) / 2);
+  }
+
   function flyTo(name: string, options: TravelOptions = {}) {
     helioPositionsKm(new Date(simMs), posKm);
     copyPositions(posKm, prevKm);
     craftView?.update(simMs, ship.positionKm, posKm[earthIndex]!);
     const target = targetNamed(name);
     if (!target) return;
+    leaveLookout();
     // Its map, or its model, is made ready now, to be there on arrival.
     if (target.kind === "body") startLoading(target.index);
     else prepareModel(targetName(target));
@@ -763,7 +929,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
       return [hasModel(name) ? modelHalfSizeKm(name) * MODEL_KEEP_OUT : 1_000, 1e9];
     }
     const outer = outerRadiusKm(BODIES[t.index]!);
-    return [minDistanceFromCentreKm(outer), outer * MAX_ORBIT_RADII];
+    return [minDistanceFromCentreKm(outer), BODIES[t.index]!.kind === "star" ? MAX_SUN_ORBIT_KM : outer * MAX_ORBIT_RADII];
   }
 
   /** One frame of circling: keys, slow drift, and settling towards the goal. */
@@ -786,6 +952,10 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
   }
 
   function approach(factor: number) {
+    if (lookout) {
+      lens.goalDeg = Math.min(Math.max(lens.goalDeg * factor, MIN_FOV_DEG), FOV_DEG);
+      return;
+    }
     if (trip) return;
     turn = null;
     if (!orbit) {
@@ -808,6 +978,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
 
   /** Turns to a direction (scene axes) without moving. */
   function face(dir: Vec3) {
+    leaveLookout();
     ship.throttle = 0;
     ship.speedKmS = 0;
     trip = null;
@@ -882,7 +1053,10 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     const dx = e.clientX - drag.x;
     const dy = e.clientY - drag.y;
     drag = { x: e.clientX, y: e.clientY };
-    if (orbit) {
+    if (lookout) {
+      const radPerPx = THREE.MathUtils.degToRad(lens.deg) / viewHeightPx;
+      pan(dx * radPerPx, dy * radPerPx);
+    } else if (orbit) {
       orbit.goal.azimuthRad -= dx * ORBIT_RAD_PER_PX;
       orbit.goal.elevationRad = clampElevation(orbit.goal.elevationRad + dy * ORBIT_RAD_PER_PX);
     } else if (!trip) {
@@ -977,9 +1151,11 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     const date = new Date(simMs);
     copyPositions(posKm, prevKm);
     helioPositionsKm(date, posKm);
+    if (lookout) seenFromEarthKm(date, posKm, lightMs);
 
     if (craftView && (trip?.target.kind === "craft" || orbit?.target.kind === "craft")) craftView.update(simMs, ship.positionKm, posKm[earthIndex]!);
     if (FLY_KEYS.some((k) => flightKeys.keys.has(k))) {
+      leaveLookout();
       trip = null;
       orbit = null;
       turn = null;
@@ -987,8 +1163,9 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     let nearest: number;
     let nearestSurfaceKm: number;
     let atSurface = false;
-    if (trip || orbit) {
-      if (trip) stepTrip(dt);
+    if (lookout || trip || orbit) {
+      if (lookout) stepLookout(dt);
+      else if (trip) stepTrip(dt);
       else stepOrbit(dt);
       ({ index: nearest, surfaceKm: nearestSurfaceKm } = nearestTo(posKm));
     } else {
@@ -1001,6 +1178,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
       atSurface = keepAboveSurface(ship, posKm[nearest]!, surfaceUnderShipKm(nearest, posKm[nearest]!));
     }
     stepFrameShift(dt);
+    stepLens(dt);
 
     // Floating origin: the camera sits at 0,0,0; everything is placed relative to the ship.
     camera.quaternion.copy(ship.orientation);
@@ -1011,7 +1189,11 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     startMapsInView();
     orientBodies(date);
     sunLight.position.copy(items[0]!.mesh.position);
+    // Lines drawn to explain the layout of space would only cross the telescope's view.
+    orbits.group.visible = guides && !lookout;
+    lineUp.line.visible = !lookout;
     orbits.update(simMs, planetPosKm, ship.positionKm);
+    lineUp.update(ship.positionKm);
     craftView?.update(simMs, ship.positionKm, posKm[earthIndex]!);
     updateModels();
     if (swarm) {
@@ -1030,15 +1212,24 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
       a.look.sunDirView.copy(items[0]!.mesh.position).sub(a.mesh.position).transformDirection(camera.matrixWorldInverse);
     }
     updateSunlight();
-    if (earth) earthSky?.update(earth.mesh.position, items[0]!.mesh.position, camera.matrixWorldInverse);
-    sunGlow.update(items[0]!.mesh.position, sunRadiusKm);
+    if (earth && earthSky) {
+      earthSky.update(earth.mesh.position, items[0]!.mesh.position, camera.matrixWorldInverse);
+      // Looking from Earth, neither the ground nor the air is in the way: towards the horizon the air would be a haze over everything.
+      earth.mesh.visible = !lookout;
+      if (lookout) earthSky.hide();
+    }
+    sunGlow.update(items[0]!.mesh.position, sunRadiusKm, magnify.value);
+    // A telescope spreads its faint glow out; left alone it would be a grey wash (stylised).
+    milkyWay?.material.color.setScalar(1 / magnify.value);
 
     updateLabels(nearest);
     renderer.render(scene, camera);
     opts.onFrame?.({
       time: date,
       speedKmS: ship.speedKmS,
-      target: trip || !orbit ? null : targetName(orbit.target),
+      target: lookout ? "Earth" : trip || !orbit ? null : targetName(orbit.target),
+      magnified: magnify.value,
+      lookingFromEarth: lookout !== null,
       travelling: trip !== null,
       nearest: { name: BODIES[nearest]!.name, surfaceKm: Math.max(nearestSurfaceKm, 0) },
       sunDistanceKm: distanceKm(posKm[0]!, ship.positionKm),
@@ -1219,7 +1410,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
    */
   function orientBodies(date: Date) {
     for (let i = 0; i < items.length; i++) {
-      orientationScene(BODIES[i]!, date, axes);
+      orientationScene(BODIES[i]!, lightMs[i]! > 0 ? new Date(simMs - lightMs[i]!) : date, axes);
       const pole = poles[i]!;
       pole[0] = axes.north[0];
       pole[1] = axes.north[1];
@@ -1329,13 +1520,13 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
       screenX[i] = ((_v.x + 1) / 2) * w;
       screenY[i] = ((1 - _v.y) / 2) * h;
       shipDistanceKm[i] = items[i]!.mesh.position.length();
-      labelRank[i] = i === nearest ? 0 : BODIES[i]!.kind === "moon" ? 2 : 1;
+      labelRank[i] = i === nearest || inLineUp[i] === 1 ? 0 : BODIES[i]!.kind === "moon" ? 2 : 1;
     }
     for (let i = 0; i < items.length; i++) {
       // Too big to need a name, or behind the nearest body.
       const at = items[i]!.mesh.position;
       const behind = i !== nearest && hiddenBy(nearest, at.x, at.y, at.z);
-      named[i] = guides && !behind && discPx(i) <= LABEL_MAX_DISC_PX ? 1 : 0;
+      named[i] = guides && !behind && discPx(i) <= (i === lookout?.target && i !== 0 ? LOOKOUT_LABEL_MAX_DISC_PX : LABEL_MAX_DISC_PX) ? 1 : 0;
     }
     labelOrder.sort(byLabelPriority);
     placedLabels = 0;
@@ -1344,6 +1535,9 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     for (const i of labelOrder) {
       const label = items[i]!.label;
       let opacity = onScreen[i] === 1 && named[i] === 1 ? 1 : 0;
+      // Through the telescope small discs matter, so the ring goes around them and the name beside them.
+      const disc = lookout && opacity > 0 ? discPx(i) * (i === saturnIndex ? MAP_OUTER_KM / outerRadiusKm(BODIES[i]!) : 1) : 0;
+      const ringPx = disc > RINGED_FROM_PX ? Math.round(disc) + 6 : 0;
       const p = parentIndex[i]!;
       if (opacity > 0 && p !== -1 && onScreen[p] === 1) {
         const gapPx = Math.hypot(screenX[i]! - screenX[p]!, screenY[i]! - screenY[p]!);
@@ -1356,13 +1550,18 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
           labelWidth[i] = label.offsetWidth;
           labelHeight[i] = label.offsetHeight;
         }
-        if (!reserveLabel(screenX[i]!, screenY[i]!, labelWidth[i]!, labelHeight[i]!)) opacity = 0;
+        if (!reserveLabel(screenX[i]!, screenY[i]!, labelWidth[i]! + ringPx / 2, labelHeight[i]!)) opacity = 0;
       }
       labelShown[i] = opacity > 0 ? 1 : 0;
       label.style.display = opacity > 0 ? "block" : "none";
       if (opacity > 0) {
+        if (labelRingPx[i] !== ringPx) {
+          labelRingPx[i] = ringPx;
+          label.classList.toggle("vch-label--ringed", ringPx > 0);
+          label.style.setProperty("--ring", `${ringPx}px`);
+        }
         label.style.opacity = opacity === 1 ? "" : opacity.toFixed(2);
-        moveLabel(label, screenX[i]!, screenY[i]!, labelWidth[i]!);
+        moveLabel(label, screenX[i]!, screenY[i]!, labelWidth[i]! + ringPx / 2);
       }
     }
     // Other spacecraft after every body: their labels never hide a planet's.
@@ -1512,6 +1711,13 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
       rate = r;
     },
     flyTo,
+    lookFromEarth,
+    showLineUp(names) {
+      inLineUp.fill(0);
+      const indices = names.map(find).filter((i) => i !== -1);
+      for (const i of indices) inLineUp[i] = 1;
+      lineUp.join(indices.map((i) => posKm[i]!));
+    },
     approach,
     faceSky(raHours, decDeg) {
       face(raDecToSceneUnit(raHours, decDeg, [0, 0, 0]));
@@ -1534,7 +1740,6 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     },
     showGuides(visible) {
       guides = visible;
-      orbits.group.visible = visible;
     },
     measure(name) {
       const earthIdx = find("Earth");
@@ -1734,7 +1939,7 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
         return;
       }
       bodyTextures.push(texture);
-      sunPicture = createSunPicture(texture, sphere, sunRadiusKm);
+      sunPicture = createSunPicture(texture, sphere, sunRadiusKm, magnify);
       await addReady(sun.mesh, sunPicture);
     },
     async loadMilkyWay(url) {
@@ -1750,6 +1955,8 @@ export function mountExplorer(container: HTMLElement, opts: ExplorerOptions = {}
     },
     destroy() {
       destroyed = true;
+      clearTimeout(cutTimer);
+      lineUp.dispose();
       earthLook?.dispose();
       for (const a of atmospheres) a.look.dispose();
       earthSky?.dispose();

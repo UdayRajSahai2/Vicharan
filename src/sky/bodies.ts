@@ -3,6 +3,7 @@ import {
   CALLISTO_RADIUS_KM,
   EUROPA_RADIUS_KM,
   GANYMEDE_RADIUS_KM,
+  GeoVector,
   HelioVector,
   IO_RADIUS_KM,
   JupiterMoons,
@@ -128,6 +129,44 @@ export function helioPositionKm(body: Body, date: Date, out: Vec3Km = [0, 0, 0])
 
 /** Per body: the index of the body it orbits, or −1. Parents always come first in BODIES. */
 const PARENT_INDEX = BODIES.map((b) => (b.parent ? BODIES.findIndex((p) => p.name === b.parent) : -1));
+
+/** Speed of light, km/s (exact, SI definition of the metre). */
+export const LIGHT_KM_S = 299_792.458;
+const EARTH_INDEX = BODIES.findIndex((b) => b.name === "Earth");
+
+/**
+ * Rewrites `out` (every body's place at `date`, from helioPositionsKm) to where each one appears from Earth's centre:
+ * where its light left it, shifted by aberration as Earth moves. Still heliocentric km in scene axes, with
+ * Earth itself where it is. This is what eclipses, transits and pairings seen from Earth are timed by.
+ * `lightMs` gets how long each one's light has been on its way.
+ * https://github.com/cosinekitty/astronomy/tree/master/source/js#GeoVector (it leaves the Moon as it is: 1.3 s)
+ */
+export function seenFromEarthKm(date: Date, out: Vec3Km[], lightMs: Float64Array): void {
+  const earth = out[EARTH_INDEX]!;
+  for (let i = 0; i < BODIES.length; i++) {
+    const eph = BODIES[i]!.ephemeris;
+    const p = out[i]!;
+    lightMs[i] = 0;
+    if (i === EARTH_INDEX) continue;
+    if (eph.kind === "helio") {
+      const v = GeoVector(eph.body, date, true);
+      eqjToSceneAxes(v.x * AU_KM, v.y * AU_KM, v.z * AU_KM, p);
+      lightMs[i] = (Math.hypot(...p) / LIGHT_KM_S) * 1000;
+      for (const k of [0, 1, 2] as const) p[k] += earth[k];
+      continue;
+    }
+    // Moons with their planet, as both were when the planet's light left.
+    const parentIndex = PARENT_INDEX[i]!;
+    const parent = out[parentIndex]!;
+    lightMs[i] = lightMs[parentIndex]!;
+    const then = new Date(date.getTime() - lightMs[i]!);
+    if (eph.kind === "jovian") {
+      const m = JupiterMoons(then)[eph.moon];
+      eqjToSceneAxes(m.x * AU_KM, m.y * AU_KM, m.z * AU_KM, p);
+    } else moonOffsetSceneKm(eph.elements, moonDays(then), p);
+    for (const k of [0, 1, 2] as const) p[k] += parent[k];
+  }
+}
 
 /**
  * Writes the heliocentric position (km, scene axes) of every body in BODIES into `out`,
